@@ -1,0 +1,4 @@
+{"any":{"carpus":[20,183],"elbow":[45,165],"hock":[25,172],"stifle":[35,165]},
+ "stand":{"carpus":[168,183],"cannon_forward":[-15,20],"metatarsus_forward":[-15,20]},
+ "walk":{"carpus":[105,183],"hock":[118,170],"cannon_forward":[-75,30],"metatarsus_forward":[-45,32]},
+ "_source":"NOT MEASURED. No open source with horse walk angles in degrees was found; these are deer/sheep limits shifted a little straighter by eye from Muybridge plate 667. The carpus ceiling is anatomy and is safe. Replace the rest when a measured source turns up, and rebuild the horse's own rest angles first."}

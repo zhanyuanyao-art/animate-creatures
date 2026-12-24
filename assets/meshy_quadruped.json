@@ -1,0 +1,7 @@
+{"forward":[0,-1,0],"up":[0,0,1],
+ "body":{"hips":"hips","chest":"chest","mid":"spine2","front":"spine_06","tail":"tail1"},
+ "neck":["neck_01","neck_02","neck_03","neck1","neck_05","neck2","head"],
+ "ears":["ear.L_01","ear.R_01"],
+ "fore":{"L":["clavicle.L","frontLeg.L_02","frontUpr.L","frontLwr.L","frontHorselink.L","frontToe.L"],"R":["clavicle.R","frontLeg.R_02","frontUpr.R","frontLwr.R","frontHorselink.R","frontToe.R"]},
+ "hind":{"L":["rearUpr.L","rearLeg.L_02","rearLwr.L","rearLeg.L_04","rearToe.L"],"R":["rearUpr.R","rearLeg.R_02","rearLwr.R","rearLeg.R_04","rearToe.R"]},
+ "note":"bone HEADS are the joints. fore = scapula top, shoulder, elbow, carpus, fetlock, coffin. hind = hip, stifle, hock, fetlock, coffin. Meshy's bone names are off by one joint from anatomy: frontUpr sits at the ELBOW, frontLwr at the CARPUS, rearLwr at the HOCK."}

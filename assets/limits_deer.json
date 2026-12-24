@@ -1,0 +1,8 @@
+{"any":{"carpus":[10,183],"elbow":[45,160],"hock":[18,168],"stifle":[35,160]},
+ "stand":{"carpus":[165,183],"cannon_forward":[-20,25],"metatarsus_forward":[-15,20]},
+ "walk":{"carpus":[95,183],"elbow":[95,160],"hock":[108,165],"stifle":[88,150],"cannon_forward":[-85,32],"metatarsus_forward":[-48,35]},
+ "trot":{"carpus":[70,183],"hock":[85,165],"cannon_forward":[-100,45],"metatarsus_forward":[-75,42]},
+ "gallop":{"carpus":[45,183],"hock":[60,168],"metatarsus_forward":[-100,75]},
+ "swim":{"carpus":[60,183],"hock":[70,165],"metatarsus_forward":[-70,45]},
+ "lie":{"carpus":[10,60],"hock":[18,70],"stifle":[35,90]},
+ "_source":"Carpus/elbow/hock/stifle in walk: sheep on a treadmill-speed walkway, PMC4269177 (carpus 105-176, elbow 107-151, tarsus 119-156, stifle 96-136) widened by about 10 degrees for species and for bone-to-bone measuring. Carpus ceiling: white-tailed deer land at 178.9 +/- 3.1, PMC13817611; in the air carpus 62 +/- 26, tarsus 80 +/- 43. Leans and the lie row: read by eye off Muybridge plates 676, 681, 684 and anatomy, not measured."}
