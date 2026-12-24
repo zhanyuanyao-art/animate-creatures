@@ -18,7 +18,6 @@ Sheep: PMC4269177. White-tailed deer jumping: PMC13817611. No source with measur
 - At push-off the hind leg trails behind the hip with the hock opening. In swing the hock shuts, the hoof passes low, and the leg reaches forward. **P**
 - The front leg lifts by folding the carpus so the hoof tucks back, then straightens before landing. It lands straight. **P**
 - Head and neck nod twice a stride, small. Hips sway a little; the back stays nearly level. **A**
-- Our working values: 30 frames at 24 fps, feet on the ground 64% of the cycle.
 
 ## Trot and gallop
 - Trot: diagonal legs together, head high, carpus folds deeper. **P** plate 684
@@ -45,4 +44,4 @@ Sheep: PMC4269177. White-tailed deer jumping: PMC13817611. No source with measur
 
 ## Mistake already made: the belly followed the legs
 
-Automatic skinning bound 93 to 96% of the belly to the thighs and upper arms. In the walk the belly was dragged back and forth by about a tenth of the body height, and it was obvious on sight although every joint check passed. `scripts/trunk.py` moved those weights to the spine: travel relative to the back fell from 0.156 to 0.031 of trunk length. The first try used a narrow blend zone and left a hard crease behind the shoulder and in front of the thigh, so keep the blend zone about a third of the trunk long at each leg root.
+Automatic skinning bound 93 to 96% of the belly to the thighs and upper arms. In the walk the belly was dragged back and forth by about a tenth of the body height, and it was obvious on sight although every joint check passed. The `skin` step moves those weights to the spine. A blend zone that is too narrow leaves a hard crease behind the shoulder and in front of the thigh, so look at a low, close side view as well.

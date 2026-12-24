@@ -9,4 +9,4 @@ Same labels as deer.md: **M** measured, **P** plates by eye, **A** anatomy or ge
 - Standing: rests one hind leg with the hoof tipped, shifts weight, flicks tail and ears, blows. A stopped horse is never frozen. **A**
 - **Rises front end first**: rolls onto the breastbone, throws the head up, straightens the forelegs, sits like a dog, then the hindquarters come up (Equus magazine; Canadian Encyclopedia). Opposite of deer.
 - Startle: head up, ears fixed on the source, weight back on the haunches, then a sidestep or halt. **A**
-- `assets/limits_horse.json` is NOT measured. The carpus ceiling (never past straight) is safe, the rest is a starting guess.
+- Joint limits, with a label and a source for each: `assets/species/horse.json`.

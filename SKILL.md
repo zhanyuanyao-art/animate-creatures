@@ -1,90 +1,62 @@
 ---
 name: animate-creatures
-description: How real animals and people move, plus the scripts that prove a rigged model moves that way. Use this BEFORE animating, rigging, retargeting, posing or reviewing any 3D creature or character (deer, horse, bird, human, cloth) in Blender, Three.js or with Meshy rigging and animation clips. Also use it when someone says a motion looks wrong, legs bend the wrong way, feet slide, skin tears, the walk looks odd, 动作不自然, 腿往前折, 穿模, 绑骨, 骨骼动画, 套动作, 走路很怪. Covers joint limits per species, gait timing, lying down and getting up, swimming, startle, flight, drowning, kneeling, clip selection, vertex weight checks and pass/fail joint checks.
+description: Turn a 3D model of a four-legged animal (deer, horse, wolf, dog, cattle, sheep, fox, cat, bear) into a game-ready GLB with natural walk, trot, gallop, start, stop, turn, jump, lie down and get up clips, and prove with scripts that the motion is possible. Use this BEFORE animating, rigging, retargeting, posing or reviewing any 3D creature or character in Blender, Three.js, Unity, Unreal, Godot or with Meshy rigging. Also use it when someone says a motion looks wrong, legs bend the wrong way, feet slide, the back is stiff, the belly wobbles, or a game import is broken. 动作不自然, 腿往前折, 脚打滑, 绑骨, 骨骼动画, 四足动物, 导入游戏. Has notes and a knee and elbow check for people, and notes for birds and cloth.
 ---
 
 # Animate creatures the way the real ones move
 
-A clip that plays without errors can still show an animal that could not exist. Screenshots hide this: a front knee bent 30 degrees the wrong way looks almost fine in a small still, and the person watching the film sees it at once. So settle what the real animal does first, then let the scripts check the joints, then look.
+Every step is one command: `python3 scripts/creature.py COMMAND`, run from this folder. `--help` after a command lists its options. It needs Python 3.8+ and Blender 4.2+. Run `doctor` first. If Blender is not found, set `BLENDER` to its full path.
 
-## Order of work
+Exit code 0 means done or PASS, 1 means a check FAILED, 2 means it could not run; the message says what to do. **Do not go past a FAIL or an UNSURE.**
 
-1. **Name the species and the action** in one line each ("deer, asleep, wakes and looks at the horses"). If the story needs an action, look up how that species does that action. Open the reference file below before posing anything.
-2. **Get the motion from the same species.** A quadruped clip will bind to any quadruped rig and still be wrong: a cat's spine, a rabbit's crouch and a horse's rise are not a deer's. If the library has no clip for this species and action, build it (step 4). Never fill the gap with a neighbour's clip.
-3. **Check the vertices** with `scripts/check_verts.py` before using any clip, and the belly with `scripts/trunk.py`. Fix the skin in Blender first (see Skin).
-4. **Build or repair the motion.** For hoofed animals `scripts/ungulate.py` solves the legs from hoof paths, so a joint cannot fold the wrong way. It has `walk()`, `swim()`, `lie()` and `record()`.
-5. **Check the joints** with `scripts/check_joints.py` (hoofed) or `scripts/check_human.py` (people). Every clip that ships must print PASS, library clips included. If a clip fails, change the motion. Widen a limit only with a source, and write the source into the limits file.
-6. **Look at it**: `scripts/contact_sheet.py` from the side and from the front, then a moving preview on a checkered floor, because sliding feet only show against a pattern. Compare with `assets/muybridge/`.
-7. **Say what was not checked.** Passing means the joints are possible. It does not mean the acting is good.
+## The order of work
 
-## Which reference to open
+`W` is a work folder of your choice, `SPECIES` a file name from `assets/species/`.
 
-| Subject | File |
+**0. Look up the real animal first.** Before you generate, rig or pose anything, find out how this species is built and how it moves: leg length against body length, joint heights, order of the feet, how it lies down and rises. Read its file in `assets/species/`, open [references/hoofed.md](references/hoofed.md) or [references/paws.md](references/paws.md), and look at a side photograph of the real animal. Good motion on wrong proportions still looks wrong. No file for your species? Read [references/new-species.md](references/new-species.md) and write one. Never borrow another animal's motion because it happens to fit the rig.
+
+| Step | Command | You may go on when |
+| --- | --- | --- |
+| 1. Is it built right? | `form MODEL.glb --species SPECIES -o W/form.png` | it prints PASS, **and** the picture matches a photograph of the animal. If it prints `TRY reshape ...`, do that |
+| 2. Turn it (unrigged models) | `orient MODEL.glb -o W/up.glb` | the picture from step 1 shows it facing the right way |
+| 3. Rig it | your rigger, or [references/meshy.md](references/meshy.md) | you have a rigged `.glb`, `.fbx` or `.blend` |
+| 4. Find the joints | `detect RIGGED.glb -o W` | it prints SURE, **and** every label in `W/skeleton.png` sits on the right joint. UNSURE: [references/bone-map.md](references/bone-map.md) |
+| 5. Check the build again | `form RIGGED.glb --species SPECIES --map W/map.json -o W/form.png` | PASS. Now it also knows the joint heights. After `reshape`, repeat step 4 on the new file |
+| 6. Repair the skin | `skin RIGGED.glb -o W` | it wrote `W/skinned.blend` |
+| 7. Build the clips | `animate W/skinned.blend --species SPECIES -o W` | it wrote `W/animated.blend` |
+| 8. Check | `check W/animated.blend` | CHECK PASS |
+| 9. **Look** | `sheet W/animated.blend --clip gallop --views side,back -o W/gallop.png` | you opened the picture for every clip and it looks like the animal. See below |
+| 10. Export | `export W/animated.blend -o OUT.glb --height HIP_HEIGHT_IN_METRES` | it wrote `OUT.glb` and `OUT.clips.json` |
+| 11. Check the game file | `check OUT.glb`, then `preflight OUT.glb` | both PASS |
+| 12. Put it in the game | [references/game-import.md](references/game-import.md) | the feet stand still on a patterned floor |
+
+Clips made elsewhere can be checked too: `detect` the file, then `check FILE --species SPECIES --map W/map.json --as Anim_03=gallop,Run=trot`.
+
+## Looking is a step, not a formality
+
+A PASS says that the motion is possible. It does not say that it is good. Open the sheets at full size and compare them with a photo series (plate numbers are in the two reference files; `--at 0.1,0.25,...` picks the matching moments; `assets/muybridge/` and `docs/gallop-vs-muybridge.jpg` have some ready). Look for:
+
+- **Gallop:** the back rounds when the feet gather and hollows when they reach. The hind feet land near the front prints. Left and right hind feet land one after the other. Every leg folds after it lifts. Head and neck move once per stride.
+- **Any gait:** no locked straight leg, no foot hanging in the air, no leg pair moving as one.
+- **From behind:** feet under the body, left and right not mirrored in the same frame.
+
+Something looks wrong but passes: read [references/fixing.md](references/fixing.md).
+
+## Joints people get wrong
+
+- The front "knee" is the **carpus**, a wrist. In the air it folds only backward: the foot swings toward the tail. In a hoofed animal it is about straight when standing. In a dog or cat it gives a little past straight **under load**, and that is normal.
+- The backward-pointing joint on the hind leg is the **hock**, a heel. The real knee, the **stifle**, is up at the belly and points forward.
+- Stifle and hock open and close together.
+- Cattle, sheep and deer rise hindquarters first. Horses, dogs and cats rise front first.
+
+## Other subjects
+
+| Subject | Read |
 | --- | --- |
-| Deer, goats, sheep, cattle | [references/deer.md](references/deer.md) |
-| Horses, ridden horses | [references/horse.md](references/horse.md) |
-| Crows, ravens, other birds | [references/bird.md](references/bird.md) |
-| People: walking, kneeling, drowning, pointing | [references/human.md](references/human.md) |
+| People | [references/human.md](references/human.md), check with `blender -b --factory-startup -P scripts/check_human.py -- FILE.glb` |
+| Birds | [references/bird.md](references/bird.md) |
 | Ribbons, robes, manes, tails | [references/cloth.md](references/cloth.md) |
 
-A subject with no file: research it the same way (measured joint angles from open papers, 1887 Muybridge plates on Wikimedia Commons, field descriptions), write the file with sources, add a limits file, then animate. Mark every number as measured, read by eye, or anatomy. Do not present a guess as a measurement.
+## When you report
 
-## Commands
-
-```bash
-B=/Applications/Blender.app/Contents/MacOS/Blender; K=~/.claude/skills/animate-creatures
-$B -b --factory-startup -P $K/scripts/check_verts.py -- model.glb
-$B -b deer.blend -P $K/scripts/check_joints.py -- $K/assets/meshy_quadruped.json $K/assets/limits_deer.json deer_walk:walk deer_wake:lie
-$B -b --factory-startup -P $K/scripts/check_human.py -- king@kneel.glb
-N=6 CAM="(0,-4,.6)" $B -b deer.blend -P $K/scripts/contact_sheet.py -- outdir deer_walk
-```
-
-Without `clip:gait` pairs `check_joints.py` guesses the gait from the clip name. Clip names lie, so pass the pairs for anything that matters.
-
-Building clips inside Blender:
-
-```python
-import sys; sys.path.insert(0, SKILL + '/scripts'); from ungulate import Rig
-r = Rig(armature, SKILL + '/assets/meshy_quadruped.json')
-poses, stride = r.walk()          # stride = distance the body must travel per cycle, or the feet slide
-r.record('deer_walk', poses)
-```
-
-`r.short` above 0 means a leg could not reach its hoof target: lower the body or shorten the stride. Rigs differ in size, so tune `stance`, `lift`, `drop`, `hoof` in units of the rig (defaults suit an animal about 1.9 units tall including antlers).
-
-## Four joints people get wrong on hoofed animals
-
-- The front "knee" is the **carpus**, a wrist. It folds only backward: the cannon and hoof swing toward the tail. Standing it is straight, about 180 degrees. More than about 183 is a broken leg.
-- The backward-pointing joint on the hind leg is the **hock**, a heel. The real knee, the **stifle**, is up against the belly and points forward.
-- Stifle and hock open and close together, because tendons couple them. Moving one alone looks dislocated.
-- The hind cannon swings behind the vertical at push-off. Swung far forward with an open hock it reads as a leg on backwards.
-
-## Skin
-
-Read `check_verts.py` output like this:
-
-- `UNBOUND` must be 0.
-- `antler_verts_on_ear`: antlers and horns are bone. Bind them rigidly to the skull, or they flap with the ears. A few hundred at the ear root itself are fine.
-- `right_verts_on_left_leg` and the reverse: vertices on the chest and belly near the midline are normal. Vertices on the opposite leg are not. Remove them.
-- `edges stretched 3x`: a handful at hooves or folded skin is fine, hundreds are visible tears.
-- `widest_crack` above 0.1 mm: weld coincident vertices BEFORE adding any smoothing modifier, or the mesh opens along UV seams.
-
-**Belly and chest.** Check this on every auto-rigged quadruped. Meshy bound 93 to 96% of the deer's belly to the thighs and upper arms, so the belly was dragged back and forth with each step by about a tenth of the body height. The stretch count did not show it; the viewer did. The belly follows the ribs and spine; only a ring around each leg root blends with the leg. `scripts/trunk.py` fixes and measures it:
-
-```python
-from trunk import fix_trunk, belly_motion
-belly_motion(mesh, armature, map_json, action)   # 0.16 before, 0.03 after on the deer; aim for 0.03 or less
-fix_trunk(mesh, armature, map_json)              # run once, after welding, before the final clips
-```
-
-Then look at a close, low side view. A blend zone that is too narrow swaps the wobble for a hard crease behind the shoulder and in front of the thigh.
-
-What works: weld, make rigid parts rigid, clear opposite-leg weights, smooth the weights over armpits, groin and neck only (keep at most 6 bones a vertex), then a Corrective Smooth modifier masked to those same folds.
-
-## Meshy specifics
-
-- The rigging API takes `quadruped`, and the library has 804 clips, 127 of them for quadrupeds. Listing is free (`GET /openapi/v1/animations/library`), binding costs 3 credits a clip. Text and video to motion work for people only.
-- Preview every library clip on your own rig and run the checks on it before you use it, the same as for clips you build.
-- Bone names sit one joint off from anatomy: `frontUpr` is at the elbow, `frontLwr` at the carpus, `rearLwr` at the hock. All bone tails point up, so local axes mean nothing. Pose by aiming joint to joint in world space, as `ungulate.py` does.
-- There are no eyelids, so a "sleeping" animal has open eyes. Hide the eye with head angle or framing, or model lids.
-- Task files expire after about three days. Download at once.
+Say which species file you used, which checks passed, which clips you looked at, and what you did not check. Numbers in the species files are labelled M (measured, source named), P (read off a photograph) or I (inferred). Do not present P or I as a measurement. Cattle, sheep, fox, cat and bear have not been tried on a model of the animal itself: say so if you use them.

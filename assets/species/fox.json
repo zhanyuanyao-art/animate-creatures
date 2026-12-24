@@ -1,0 +1,18 @@
+{
+ "extends": "wolf",
+ "_about": "NOT TRIED on a model of this animal. The numbers were only run on our wolf, to see that they build and pass the checks. Red fox. No standing measurement or gait data was found; everything is borrowed from the wolf file, so treat the body-form result as a rough guide only.",
+ "gaits": {
+  "walk": {
+   "seconds": 0.6
+  },
+  "trot": {
+   "seconds": 0.38
+  },
+  "gallop": {
+   "seconds": 0.3
+  }
+ },
+ "sources": {
+  "all": "I"
+ }
+}

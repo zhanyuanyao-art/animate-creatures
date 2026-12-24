@@ -1,0 +1,174 @@
+{
+ "_about": "Riding horse. Labels: M = printed in a source that was opened, P = read by eye off a photograph or published curve, I = inferred. Lengths are fractions of hip height, angles are degrees, times are fractions of a cycle.",
+ "proportions": {
+  "clearance": {"range": [0.48, 0.58], "label": "M", "seen": [0.53]},
+  "body_length": {"range": [0.94, 1.07], "label": "M", "seen": [0.99, 1.02]},
+  "croup_height": {"range": [0.95, 1.04], "label": "M", "seen": [0.99, 1.0]},
+  "elbow_height": {"range": [0.54, 0.66], "label": "P", "seen": [0.6]},
+  "carpus_height": {"range": [0.28, 0.35], "label": "P", "seen": [0.32]},
+  "stifle_height": {"range": [0.56, 0.69], "label": "P", "seen": [0.63]},
+  "hock_height": {"range": [0.32, 0.41], "label": "P", "seen": [0.36, 0.38]},
+  "fore_track": {"range": [0.12, 0.26], "label": "P", "seen": [0.19]},
+  "hind_track": {"range": [0.1, 0.26], "label": "I"},
+  "twist": {"range": [0, 0.03], "label": "I"},
+  "stance_offset": {"range": [0, 0.08], "label": "I"},
+  "_source": "Thoroughbreds. Trunk: Bene et al. 2013, J Central European Agriculture, Table 3, n=110 (hrcak.srce.hr/file/158292); PMC13275030 Table 2, n=24. The sternum height is the 'bieler point' of the first paper, read that way because it adds up with chest depth to the withers height. Joint heights: read by eye off PMC13275030 Fig 1 and 2 (CC BY 4.0), one horse, error about 0.02, elbow and stifle 0.04. Ranges are the values widened by about 5 percent of height. Twist, hind track and offset are tolerances for a model that should stand square."
+ },
+ "spine_bias": 1.5,
+ "carpus_past_straight": 2,
+ "open": {"elbow": 155},
+ "back_min": {"gallop": 6},
+ "limits": {
+  "any": {"carpus": [10, 186], "elbow": [40, 165], "hock": [18, 172], "stifle": [35, 165]},
+  "rest": {"carpus": [8, 186], "elbow": [25, 165], "hock": [15, 172], "stifle": [22, 165]},
+  "stand": {"carpus": [168, 186]},
+  "walk": {"carpus": [95, 186], "hock": [108, 172]},
+  "trot": {"carpus": [86, 186], "elbow": [74, 160], "hock": [92, 172], "stifle": [58, 150]},
+  "gallop": {"carpus": [50, 186], "hock": [85, 172]},
+  "jump": {"carpus": [38, 186], "hock": [80, 172]},
+  "_source": "Trot: P off curves in the supplement of PMC11428545 (after Back et al. 1995): carpus 99-182, elbow 87-146, hock 104-158, stifle 71-125, widened by 12, stifle by 25 because rigs put that joint in different places. Carpus stops at about 180 (M, Burn et al. 2006, abstract). Jump carpus about 50 to 60 (I from M, PMC7915507). Walk and gallop: I, no measurement above the fetlock was found; canter at 4.4 m/s has carpus 105-181 and hock 110-156 (P, PMC10252091)."
+ },
+ "gaits": {
+  "idle": {
+   "kind": "still",
+   "seconds": 4.0,
+   "reach": 0,
+   "phase": {"hind.L": 0, "fore.L": 0, "hind.R": 0, "fore.R": 0},
+   "duty": {"hind": 1, "fore": 1},
+   "push": {"hind": 0, "fore": 0},
+   "body": {
+    "z": [[0, 0], [0.25, -0.006], [0.5, 0], [0.75, -0.006]],
+    "y": [[0.1, 0.012], [0.6, -0.012]],
+    "neck": [[0, 0], [0.3, 3], [0.55, -1], [0.8, 2]],
+    "look": [[0, 0], [0.22, 14], [0.4, 14], [0.62, -10], [0.8, -10]],
+    "tailyaw": [[0.1, 6], [0.3, -6], [0.45, 4], [0.7, -4]],
+    "ear": [[0, 0], [0.18, 0], [0.22, 14], [0.27, 0], [0.7, 0], [0.74, 12], [0.79, 0]]
+   }
+  },
+  "walk": {
+   "seconds": 1.3,
+   "phase": {"hind.L": 0, "fore.L": 0.25, "hind.R": 0.5, "fore.R": 0.75},
+   "duty": {"hind": 0.6, "fore": 0.65},
+   "reach": 0.66,
+   "narrow": 0.55,
+   "lift": {"hind": 0.09, "fore": 0.07},
+   "fold": {"hind": 0, "fore": 60},
+   "push": {"hind": 38, "fore": 34},
+   "scapula": 16,
+   "curl": 22,
+   "give": 0.35,
+   "body": {
+    "z": [[0.07, -0.038], [0.32, -0.022], [0.57, -0.038], [0.82, -0.022]],
+    "yaw": [[0, 2], [0.5, -2]],
+    "roll": [[0.25, 1.5], [0.75, -1.5]],
+    "bend": [[0, -3], [0.5, 3]],
+    "neck": [[0.12, 6], [0.37, 1], [0.62, 6], [0.87, 1]],
+    "tailyaw": [[0.1, 5], [0.6, -5]]
+   }
+  },
+  "trot": {
+   "seconds": 0.74,
+   "phase": {"hind.L": 0, "fore.R": 0, "hind.R": 0.5, "fore.L": 0.5},
+   "duty": {"hind": 0.41, "fore": 0.45},
+   "reach": 0.72,
+   "narrow": 0.45,
+   "lift": {"hind": 0.13, "fore": 0.1},
+   "fold": {"hind": 0, "fore": 75},
+   "push": {"hind": 48, "fore": 42},
+   "scapula": 14,
+   "curl": 28,
+   "sink": 8,
+   "give": 0.7,
+   "push_from": 0.45,
+   "body": {
+    "z": [[0.2, -0.05], [0.46, -0.01], [0.7, -0.05], [0.96, -0.01]],
+    "pitch": [[0.1, -0.8], [0.35, 0.8], [0.6, -0.8], [0.85, 0.8]],
+    "flex": [[0.05, 2], [0.3, -2], [0.55, 2], [0.8, -2]],
+    "neck": [[0.2, 0], [0.45, -3], [0.7, 0], [0.95, -3]],
+    "yaw": [[0, 1], [0.5, -1]],
+    "tailyaw": [[0.1, 3], [0.6, -3]]
+   }
+  },
+  "gallop": {
+   "seconds": 0.5,
+   "phase": {"hind.L": 0, "hind.R": 0.205, "fore.L": 0.285, "fore.R": 0.49},
+   "duty": {"hind": 0.265, "fore": 0.235},
+   "reach": 0.954,
+   "narrow": 0.5,
+   "ahead": {"hind": 0.04, "fore": -0.05},
+   "lift": {"hind": 0.24, "fore": 0.2},
+   "fold": {"hind": 0, "fore": 105},
+   "push": {"hind": 62, "fore": 55},
+   "scapula": 18,
+   "curl": 40,
+   "sink": 14,
+   "give": 1.0,
+   "push_from": 0.3,
+   "body": {
+    "z": [[0.15, -0.1], [0.4, -0.08], [0.6, -0.11], [0.88, -0.02]],
+    "pitch": [[0.28, -3.5], [0.74, 3.5]],
+    "flex": [[0.9, 9], [0.36, -6]],
+    "neck": [[0.35, 26], [0.62, 34], [0.95, 22]],
+    "nod": [[0.4, -6], [0.7, 4]],
+    "tail": [[0.2, 30], [0.7, 42]],
+    "ear": 25
+   }
+  },
+  "walk_start": {"kind": "start", "like": "walk"},
+  "walk_stop": {"kind": "stop", "like": "walk"},
+  "turn_left": {"like": "walk", "turn": 28, "reach": 0.5, "add": {"bend": 13, "look": 10}},
+  "turn_right": {"like": "walk", "turn": -28, "reach": 0.5, "add": {"bend": -13, "look": -10}},
+  "jump": {"kind": "jump", "like": "gallop", "flight": 0.45, "height": 0.4, "tilt": 13, "tuck": 1.5},
+  "lie_down": {
+   "kind": "rest",
+   "seconds": 3.6,
+   "lying": {
+    "press": -0.03,
+    "hips": 0.07,
+    "fore": {"side": [-1, 1, -1], "shut": [28, 12], "fold": 150, "foot": 165, "scapula": -6},
+    "hind": {"side": [1, -1, 1], "shut": [26, 24], "hock": 20, "foot": 20, "out": 0.05, "roll": 10}
+   },
+   "down": {"fore": [[0, 0], [0.08, 0], [0.4, 0.66], [0.55, 0.7], [0.85, 1], [1, 1]], "hind": [[0, 0], [0.35, 0], [0.9, 1], [1, 1]]},
+   "body": {"neck": [[0, 0], [0.35, 14], [0.7, 6], [1, 0]]}
+  },
+  "lie": {
+   "kind": "rest",
+   "loop": true,
+   "seconds": 4.0,
+   "lying": {
+    "press": -0.03,
+    "hips": 0.07,
+    "fore": {"side": [-1, 1, -1], "shut": [28, 12], "fold": 150, "foot": 165, "scapula": -6},
+    "hind": {"side": [1, -1, 1], "shut": [26, 24], "hock": 20, "foot": 20, "out": 0.05, "roll": 10}
+   },
+   "down": {"fore": 1, "hind": 1},
+   "body": {
+    "z": [[0, 0], [0.25, 0.006], [0.5, 0], [0.75, 0.006]],
+    "look": [[0, 0], [0.25, 12], [0.45, 12], [0.7, -10], [0.85, -10]],
+    "ear": [[0, 0], [0.3, 0], [0.34, 14], [0.4, 0], [0.8, 0], [0.84, 12], [0.9, 0]]
+   }
+  },
+  "get_up": {
+   "kind": "rest",
+   "seconds": 2.6,
+   "lying": {
+    "press": -0.03,
+    "hips": 0.07,
+    "fore": {"side": [-1, 1, -1], "shut": [28, 12], "fold": 150, "foot": 165, "scapula": -6},
+    "hind": {"side": [1, -1, 1], "shut": [26, 24], "hock": 20, "foot": 20, "out": 0.05, "roll": 10}
+   },
+   "down": {"fore": [[0, 1], [0.12, 1], [0.5, 0], [1, 0]], "hind": [[0, 1], [0.4, 1], [0.95, 0], [1, 0]]},
+   "body": {"neck": [[0, 0], [0.2, -12], [0.6, 16], [1, 0]]}
+  }
+ },
+ "sources": {
+  "walk phase and duty": "M: Warmbloods, n=19, stride 1.3 s, fore lands a quarter cycle after the hind on its side, duty 0.65 fore, 0.57 hind, PMC9657284 Table 1. Hind duty is set to 0.60 here (I) so that a rig without a separate pelvis can reach.",
+  "trot": "M: stride 0.78 s, suspension 4 percent, same source. Diagonal pairs land together here; the real fore lands 2.6 percent early.",
+  "gallop phase and duty": "P: transverse, 0 / .205 / .285 / .49, one gathered flight, at 9 m/s, PMC11428545 Fig 4A after Witte et al. 2006.",
+  "gallop seconds": "M: 0.499 s at 9.5 m/s, 7 Thoroughbreds, PMC7771664.",
+  "gallop back bend": "I from M: canter has 9.2 degrees in the back (PMC10698108) and about 7 at the lumbosacral joint (Johnson & Moore-Colyer 2009, abstract).",
+  "gallop trunk pitch and neck": "M in canter: trunk 8, neck 8, head 10 degrees per stride, Dunbar et al. 2008, PMC2768006.",
+  "rising order": "I: front legs first is widely stated, but no open source was read.",
+  "lie and rise seconds": "I"
+ }
+}
