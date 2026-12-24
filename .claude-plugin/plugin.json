@@ -1,0 +1,13 @@
+{
+  "name": "animate-creatures",
+  "version": "1.0.0",
+  "description": "Turn a rigged 3D model of a four-legged animal into a game-ready GLB with natural gaits, and test the motion with scripts. Needs Blender.",
+  "author": {
+    "name": "animate-creatures contributors",
+    "url": "https://github.com/zhanyuanyao-art/animate-creatures"
+  },
+  "homepage": "https://github.com/zhanyuanyao-art/animate-creatures",
+  "repository": "https://github.com/zhanyuanyao-art/animate-creatures",
+  "license": "MIT",
+  "keywords": ["animation", "blender", "game-assets", "quadruped", "rigging", "threejs"]
+}

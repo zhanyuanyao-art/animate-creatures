@@ -8,9 +8,9 @@ import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d }
-const examples = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const models = resolve(arg('models', join(examples, 'models')))
-const animals = arg('animals', 'horse,wolf').split(',')
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const models = resolve(arg('models', join(repo, 'examples/models')))
+const animals = arg('animals', 'horse,cattle,wolf,cat').split(',')
 const shots = arg('shots')
 let chromium
 try { ({ chromium } = await import('playwright')) } catch {
@@ -23,7 +23,7 @@ try { ({ chromium } = await import('playwright')) } catch {
 const type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary' }
 const server = createServer(async (req, res) => {
   const url = decodeURIComponent(new URL(req.url, 'http://x').pathname)
-  const [base, rest] = url.startsWith('/models/') ? [models, url.slice(8)] : [examples, url.slice(1)]
+  const [base, rest] = url.startsWith('/examples/models/') ? [models, url.slice(17)] : [repo, url.slice(1)]
   const file = normalize(join(base, rest.endsWith('/') ? rest + 'index.html' : rest))
   if (!file.startsWith(base + sep)) return res.writeHead(403).end()
   try { const b = await readFile(file); res.writeHead(200, { 'content-type': type[extname(file)] ?? 'application/octet-stream' }).end(b) } catch { res.writeHead(404).end() }
@@ -35,7 +35,7 @@ const page = await browser.newPage({ viewport: { width: 900, height: 560 } })
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text() + m.location().url)) errors.push(m.text()) })
-await page.goto(`http://127.0.0.1:${server.address().port}/threejs/?test=1&animals=${animals}`)
+await page.goto(`http://127.0.0.1:${server.address().port}/examples/threejs/?test=1&animals=${animals}`)
 await page.waitForFunction(() => window.game || window.failed, null, { timeout: 60000 })
 const failed = await page.evaluate(() => window.failed)
 if (failed) errors.push(failed)
@@ -44,11 +44,11 @@ if (shots) await mkdir(shots, { recursive: true })
 let bad = 0
 const say = (ok, animal, what, words) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${animal.padEnd(6)} ${what.padEnd(34)} ${words}`) }
 if (!failed) for (const [i, animal] of animals.entries()) {
-  // each step: name, what to press, seconds, wanted state, most slide allowed (hip heights; null = gaits are being blended or feet are tucked in, only reported)
+  // each step: name, what to press, seconds, wanted state, most slide allowed (hip heights; null = a turn is being blended in or feet are tucked in, only reported)
   const plan = [
     ['stand', [], 2, 'idle', .02], ['start, then walk', ['walk'], 5, 'move', .03], ['turn left while walking', ['left'], .5, 'move', null], ['keep turning', [], 3, 'move', .04], ['straight again', ['left'], .5, 'move', null],
-    ['walk to trot', ['trot'], .5, 'move', null], ['trot', [], 3, 'move', .03], ['trot to gallop', ['gallop'], 1, 'move', null], ['gallop', [], 3, 'move', .05], ['jump, then gallop', ['jump'], 2.5, 'move', .1],      // one frame at a gallop is .12 hip heights
-    ['gallop to walk to stand', ['stand'], 9, 'idle', null], ['lie down', ['lie'], 5, 'lie', null], ['get up', ['lie'], 5, 'idle', null],
+    ['walk to trot', ['trot'], 4, 'move', .04], ['trot', [], 3, 'move', .03], ['trot to gallop', ['gallop'], 3.5, 'move', .06], ['gallop', [], 3, 'move', .05], ['jump, then gallop', ['jump'], 2.5, 'move', .1],      // one frame at a gallop is .12 hip heights
+    ['gallop to walk to stand', ['stand'], 12, 'idle', .06], ['lie down', ['lie'], 5, 'lie', null], ['get up', ['lie'], 5, 'idle', null],
   ]
   await page.evaluate((i) => game.pick(game.animals[i]), i)
   for (const [n, [what, press, seconds, state, most]] of plan.entries()) {

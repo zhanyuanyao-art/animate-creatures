@@ -1,74 +1,84 @@
 # animate-creatures
 
-Give your coding agent a 3D model of a four-legged animal. Get back a game file in which it walks, trots, gallops, jumps, turns, stops and lies down the way the real animal does.
+Give your coding agent a rigged 3D model of a four-legged animal. Get back a game file in which it walks, trots, gallops, jumps, turns, stops and lies down the way the real animal does.
 
-![A horse, a deer and a wolf galloping in the example game page](docs/three-animals.jpg)
+![A horse, a cow, a wolf and a cat galloping in the example game page](docs/four-animals.jpg)
 
-We built it while turning a 1,500-year-old cave painting into a game you play as a deer. The first walk looked wrong: the front legs folded forward. What looks like a deer's front knee is really its wrist, and in the air it folds only back. So this skill makes the agent look up the real animal first, and then proves the result with scripts.
+It started with a cave painting turned into a game you play as a deer. The first walk looked wrong: the front legs folded forward. What looks like a deer's front knee is really its wrist, and in the air it folds only back. So this skill makes the agent look up the real animal first, and then tests the result with scripts.
 
-## Try it
+## Install
 
-You need Python 3.8+ and [Blender](https://www.blender.org) 4.2+. We ran it with Blender 5.3 on macOS. Linux and Windows should work but are not tested.
+You need Python 3.8+ and [Blender](https://www.blender.org) 4.2+. No Python packages.
+
+```bash
+npx -y skills add zhanyuanyao-art/animate-creatures --skill animate-creatures -g -y
+```
+
+Without npm, and for updates and removal: [INSTALL.md](INSTALL.md). It is written so that an agent can follow it.
+
+Then ask your agent, for example: "Here is wolf.glb. It is rigged. Make it game-ready." It follows [SKILL.md](skills/animate-creatures/SKILL.md): twelve steps, one command each, with a rule for when it may go on.
+
+## Try the result first
+
+No Blender needed:
 
 ```bash
 git clone https://github.com/zhanyuanyao-art/animate-creatures
-cd animate-creatures
-python3 scripts/creature.py doctor
 ```
-
-See the two example animals move, no Blender needed:
 
 ```bash
-python3 -m http.server 8000 --directory examples
+python3 -m http.server 8000 --bind 127.0.0.1 --directory animate-creatures
 ```
 
-Then open `http://localhost:8000/threejs/`. W walks, Shift+W trots, G gallops, A and D turn, Space jumps, L lies down.
+Open `http://localhost:8000/examples/threejs/`. W walks, Shift+W trots, G gallops, A and D turn, Space jumps, L lies down.
 
-## Use it with an agent
+## Which animals
 
-- **Claude Code:** clone it into `~/.claude/skills/animate-creatures` and ask it to animate your animal.
-- **Codex and others:** open this folder, or point the agent at [AGENTS.md](AGENTS.md).
+| Animal | State |
+| --- | --- |
+| Horse, wolf, cat, cattle | Tried on one rigged model each, included in `examples/models`. All clips pass all checks |
+| Deer | Tried on one rigged model, not included. 15 of 17 clips pass. In the walk start an elbow closes 2 degrees more than the limit, and in the right turn one foot stays near the ground too long |
+| Sheep, fox | **Experimental.** The numbers are there, no model of the animal was tried. `animate` says so when you use them |
+| Anything else on four legs | [Write a species file](skills/animate-creatures/references/new-species.md). Not covered: bears, rabbits, kangaroos, lizards, elephants, six legs |
 
-Example: "Here is wolf.glb. It is rigged. Make it game-ready with this skill." The agent follows [SKILL.md](SKILL.md): twelve steps, one command each, with a rule for when it may go on.
+One model per animal is not many. Yours will differ, and the checks are there to tell you where.
 
-## What it can do
+## What it does
 
-- Read the skeleton of a four-legged rig by shape, not by bone names, and draw it for you. It says UNSURE when it is not sure.
-- Compare the build of your model with the real animal, and correct leg and body length by up to about 25 percent.
-- Move the belly skin off the legs, so the belly does not wobble.
-- Build 12 clips. The footfalls are planned first and the feet are nailed to the ground; the legs follow.
-- Check any clip, also yours: joint limits, order of the feet, foot sliding, sinking and floating, one-frame jumps, left and right legs moving together, stiff back, loop seam, belly wobble. PASS or FAIL, with the frame.
-- Write a small GLB with the right size, facing, origin and clip names, and check it before you import.
-- Run in Three.js, with a class you can copy.
+- Reads the skeleton of a four-legged rig by shape, not by bone names, and draws it for you. It says UNSURE when it is not sure.
+- Compares the build of your model with the real animal, and corrects leg and body length by up to about 25 percent.
+- Rebuilds the legs when the rig has too few joints or has them at the wrong height.
+- Moves the belly skin off the legs, so the belly does not wobble.
+- Builds 16 clips or more: the gaits, the changes from one gait to the next, start, stop, turns, jump, lie down, get up. The footfalls are planned first and the feet are nailed to the ground; the legs follow.
+- Checks any clip, also yours, and prints PASS or FAIL with the frame: joint limits, order of the feet, sliding, sinking and floating, one-frame jumps, legs that pass through each other, a stiff back, skin that tears.
+- Writes a small GLB, and an FBX if you want one, with the right size, facing, origin and clip names.
+- Runs in Three.js, with [a class you can copy](skills/animate-creatures/assets/game/quadruped.js).
 
-![Gallop of the three animals under Eadweard Muybridge's photographs of 1887](docs/gallop-vs-muybridge.jpg)
+![Gallop of three animals under Eadweard Muybridge's photographs of 1887](skills/animate-creatures/assets/muybridge/gallop-vs-muybridge.jpg)
 
 *Top rows: Muybridge, 1887: a horse, a Virginia deer, a greyhound. Bottom rows: our horse, deer and wolf at the matching moments.*
 
-## What it cannot do
+## What it does not do
 
-- **Only three animals have been tried: deer, horse and wolf.** Files for cattle, sheep, fox, cat and bear are there, but we have only run them on our deer and wolf to see that they work. The bear lies down badly there.
-- It does not make or rig the model. Use any tool; there are [notes for Meshy](references/meshy.md).
-- No rabbits, kangaroos, lizards, elephants or anything with six legs.
+- It does not make or rig the model. Use any tool; there are [notes for Meshy](skills/animate-creatures/references/meshy.md), which also say when a ready-made clip from the animation library is the better choice.
 - No fighting, eating or other acting. No fur or face.
-- Many numbers are measured, but not all. For deer we found no measured gallop angles, for wolves we used dogs. Every number in `assets/species/` says if it was measured, read off a photograph or inferred.
 - PASS means the motion is possible. It does not mean it is beautiful. Look at it.
-- During the change from one gait to another, feet still slide for a moment.
-- Unity, Unreal and Godot: [written down](references/game-import.md), not run.
+- Not every number is measured. For deer we found no measured gallop angles, for wolves we used dogs. Each number in `assets/species/` says if it was measured, read off a photograph or inferred.
+- Three.js is tested. For Unity, Unreal and Godot there are [notes](skills/animate-creatures/references/game-import.md); we have not run it there. The FBX was only read back into Blender.
 
 ## What is inside
 
 | Path | |
 | --- | --- |
-| `SKILL.md`, `AGENTS.md` | the order of work for the agent |
-| `scripts/creature.py` | the one command for everything |
-| `assets/species/` | one file per animal: build, joint limits, gaits, sources |
-| `references/` | measurements with sources, game import, how to fix a fault, how to add an animal |
-| `examples/` | horse and wolf GLB, and the Three.js page |
-| `scripts/check_human.py` | knee and elbow check for people |
+| `skills/animate-creatures/SKILL.md` | the order of work for the agent |
+| `skills/animate-creatures/scripts/creature.py` | the one command for everything |
+| `skills/animate-creatures/assets/species/` | one file per animal: build, joint limits, gaits, sources |
+| `skills/animate-creatures/references/` | measurements with sources, game import, how to fix a fault, how to add an animal |
+| `examples/` | four animals as GLB, and the Three.js page |
+| `scripts/` | tests of this repository |
 
-`python3 scripts/creature.py selftest` breaks good clips in 60 ways and makes sure the checks notice.
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to run the tests, [CHANGELOG.md](CHANGELOG.md) what changed.
 
 ## Sources and licence
 
-Code and example models: MIT. The two models were made with Meshy; the wolf follows a public domain photograph of a wild wolf in Yellowstone National Park. Papers are listed with each number in `references/` and `assets/species/`. Photographs: Eadweard Muybridge, *Animal Locomotion*, 1887, plates 631, 681 and 710, public domain, via Wikimedia Commons.
+Code and example models: [MIT](LICENSE). The models were made with Meshy; the wolf follows a public domain photograph of a wild wolf in Yellowstone National Park. Papers are listed with each number in `references/` and `assets/species/`. Photographs: Eadweard Muybridge, *Animal Locomotion*, 1887, plates 631, 681 and 710, public domain, via Wikimedia Commons.

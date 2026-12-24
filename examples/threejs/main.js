@@ -2,10 +2,10 @@
 // ?animals=horse,wolf picks the files in ../models (or ?path=/some/folder/). ?test=1 stops the clock so that a script can step it.
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { Quadruped } from './quadruped.js'
+import { Quadruped } from '../../skills/animate-creatures/assets/game/quadruped.js'
 
 const q = new URLSearchParams(location.search)
-const names = (q.get('animals') ?? 'horse,wolf').split(',')
+const names = (q.get('animals') ?? 'horse,cattle,wolf,cat').split(',')
 const path = q.get('path') ?? '../models/'
 const $ = (id) => document.getElementById(id)
 
@@ -25,12 +25,21 @@ sun.shadow.mapSize.set(2048, 2048)
 Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 40 })
 sun.shadow.normalBias = .03
 scene.add(sun, sun.target)
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#a39c84', roughness: 1 }))
+// One tile is one metre. A pattern on the ground shows at once whether the feet slide.
+const tile = document.createElement('canvas')
+tile.width = tile.height = 256
+const pen = tile.getContext('2d')
+pen.fillStyle = '#a39c84'; pen.fillRect(0, 0, 256, 256)
+pen.strokeStyle = '#7d765f'; pen.lineWidth = 5; pen.strokeRect(0, 0, 256, 256)
+const map = new THREE.CanvasTexture(tile)
+map.colorSpace = THREE.SRGBColorSpace
+map.wrapS = map.wrapT = THREE.RepeatWrapping
+map.repeat.set(2000, 2000)
+map.anisotropy = renderer.capabilities.getMaxAnisotropy()
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ map, roughness: 1 }))
 ground.rotation.x = -Math.PI / 2
 ground.receiveShadow = true
-const grid = new THREE.GridHelper(400, 400, '#6f6956', '#827b66')      // one square is one metre
-grid.position.y = .002
-scene.add(ground, grid)
+scene.add(ground)
 
 const camera = new THREE.PerspectiveCamera(35, 1, .1, 200)
 const view = { yaw: Number(q.get('yaw') ?? 65) * Math.PI / 180, pitch: .2, far: 1 }
@@ -126,6 +135,6 @@ try {
   }
 } catch (e) {
   $('error').hidden = false
-  $('error').textContent = `The page could not load an animal (${e.message}). Serve the "examples" folder over http, for example: python3 -m http.server 8000 --directory examples, then open http://localhost:8000/threejs/`
+  $('error').textContent = `The page could not load an animal (${e.message}). Serve the top folder of the repository over http, for example: python3 -m http.server 8000 --bind 127.0.0.1, then open http://localhost:8000/examples/threejs/`
   if (q.has('test')) window.failed = e.message
 }

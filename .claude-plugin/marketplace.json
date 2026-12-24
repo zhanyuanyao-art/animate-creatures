@@ -1,0 +1,16 @@
+{
+  "name": "animate-creatures",
+  "owner": {
+    "name": "animate-creatures contributors",
+    "url": "https://github.com/zhanyuanyao-art/animate-creatures"
+  },
+  "description": "Natural, tested motion for four-legged animals. The version is in plugin.json.",
+  "plugins": [
+    {
+      "name": "animate-creatures",
+      "source": "./",
+      "skills": ["./skills/animate-creatures"],
+      "description": "Turn a rigged 3D model of a four-legged animal into a game-ready GLB with natural gaits, and test the motion with scripts. Needs Blender."
+    }
+  ]
+}

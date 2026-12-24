@@ -1,0 +1,8 @@
+line-length = 110
+target-version = "py38"
+
+[lint]
+select = ["E4", "E7", "E9", "F", "W6"]
+# E741: l is used for "left" lists in a few loops. E402: scripts add their own folder to sys.path before importing.
+# E731: short local formulas read better as lambdas here.
+ignore = ["E741", "E402", "E731"]

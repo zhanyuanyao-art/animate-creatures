@@ -1,0 +1,216 @@
+{
+ "extends": "wolf",
+ "status": "tried",
+ "_about": "Domestic cat. Tried on one rigged cat model. Everything not listed here is borrowed from the wolf file.",
+ "carpus_past_straight": 12,
+ "proportions": {
+  "clearance": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "body_length": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "foot_base": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "elbow_height": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "carpus_height": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "hock_height": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "forearm_thickness": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "cannon_thickness": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "twist": {
+   "range": [
+    0,
+    0.03
+   ],
+   "label": "I"
+  },
+  "stance_offset": {
+   "range": [
+    0,
+    0.08
+   ],
+   "label": "I"
+  },
+  "_source": "Only limb bones were found for the cat: humerus 0.39, radius 0.37, femur 0.42, tibia 0.44 of shoulder height (M, n=37, PMC11598937). Compare the model with a photograph."
+ },
+ "limits": {
+  "walk": {
+   "carpus": [
+    115,
+    210
+   ],
+   "elbow": [
+    68,
+    158
+   ],
+   "hock": [
+    93,
+    152
+   ],
+   "stifle": [
+    92,
+    156
+   ]
+  },
+  "_source": "Cat walk: wrist 128-197 (I from P, PMC11737544 Fig 4), elbow 79-146 (P, same), stifle 106-144 and hock 106-130 (M, one cat, PMC6078300), hock 115-139 (M, PMC8417424), widened by 12. Other gaits borrowed from the dog: I."
+ },
+ "gaits": {
+  "walk": {
+   "seconds": 0.8,
+   "duty": {
+    "hind": 0.57,
+    "fore": 0.6
+   },
+   "narrow": 0.35,
+   "lift": {
+    "hind": 0.036,
+    "fore": 0.06
+   }
+  },
+  "gallop": {
+   "body": {
+    "z": [
+     [
+      0.12,
+      -0.15
+     ],
+     [
+      0.4,
+      -0.09
+     ],
+     [
+      0.62,
+      -0.16
+     ],
+     [
+      0.92,
+      -0.07
+     ]
+    ],
+    "pitch": [
+     [
+      0.28,
+      -3.5
+     ],
+     [
+      0.74,
+      3.5
+     ]
+    ],
+    "flex": [
+     [
+      0.95,
+      34
+     ],
+     [
+      0.4,
+      -24
+     ]
+    ],
+    "neck": [
+     [
+      0.36,
+      32
+     ],
+     [
+      0.62,
+      36
+     ],
+     [
+      0.95,
+      16
+     ]
+    ],
+    "nod": [
+     [
+      0.4,
+      -6
+     ],
+     [
+      0.7,
+      4
+     ]
+    ],
+    "tail": [
+     [
+      0.2,
+      34
+     ],
+     [
+      0.7,
+      58
+     ]
+    ],
+    "ear": 25
+   }
+  },
+  "jump": {
+   "clear": 0.07,
+   "tuck": 1.8
+  },
+  "get_up": {
+   "seconds": 1.4
+  },
+  "turn_left": {
+   "lift": {
+    "hind": 0.05,
+    "fore": 0.06
+   },
+   "narrow": 0.6
+  },
+  "turn_right": {
+   "lift": {
+    "hind": 0.05,
+    "fore": 0.06
+   },
+   "narrow": 0.6
+  }
+ },
+ "sources": {
+  "walk": "M: 0.76-0.84 s, duty 0.595 fore, 0.547 hind, PMC3701551 Table 3. Hind duty rounded up to 0.57.",
+  "gallop": "I"
+ }
+}

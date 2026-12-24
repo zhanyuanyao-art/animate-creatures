@@ -1,0 +1,19 @@
+{
+ "extends": "wolf",
+ "status": "experimental",
+ "_about": "EXPERIMENTAL: never tried on a model of this animal. Red fox. No standing measurement or gait data was found; everything is borrowed from the wolf file, so treat the body-form result as a rough guide only.",
+ "gaits": {
+  "walk": {
+   "seconds": 0.6
+  },
+  "trot": {
+   "seconds": 0.38
+  },
+  "gallop": {
+   "seconds": 0.3
+  }
+ },
+ "sources": {
+  "all": "I"
+ }
+}
