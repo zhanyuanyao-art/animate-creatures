@@ -41,7 +41,7 @@ Sheep: PMC4269177. White-tailed deer jumping: PMC13817611. No source with measur
 
 ## Mistakes already made
 - Swim built by multiplying a walk clip by 1.6: carpus reached 214 and the hind cannon swung 60 degrees forward. Exaggerating a clip exaggerates its errors.
-- Cat, rabbit, leopard and horse clips put on a deer. Rejected on sight.
+- Cat, rabbit, leopard and horse clips put on a deer. They look wrong even when they play cleanly.
 
 ## Mistake already made: the belly followed the legs
 
