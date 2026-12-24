@@ -32,6 +32,36 @@ NEAR = 0.1  # withers heights: a joint this close to its usual height is left al
 # Where the joint sits in the side view of the leg: 0 = rear edge, 1 = front edge
 ACROSS = {"elbow": 0.3, "stifle": 0.6, "carpus": 0.5, "hock": 0.4, "fetlock": 0.45, "toe": 0.6}
 
+# How far elbow and stifle may be open in a standing hoofed animal, in degrees [I from two good rigs, horse and deer:
+# elbow 144 and 147, stifle 115 and 114]. A leg that stands straighter has no length left to step with
+OPEN = {"fore": 146, "hind": 120}
+SHARE = {
+    "fore": 0.65,
+    "hind": 0.0,
+}  # how much of the correction the top joint takes: the point of the shoulder moves forward
+
+
+def bend(line, kind):
+    """Move the second joint of a leg (and the shoulder) along the body until the joint is bent the way it is in the living animal."""
+    a, b, c = (np.array(p) for p in line[:3])
+    sign = 1 if kind == "hind" else -1  # stifle forward, elbow backward
+
+    def angle(d):
+        u = a + [-sign * d * SHARE[kind], 0, 0] - (b + [sign * d * (1 - SHARE[kind]), 0, 0])
+        v = c - (b + [sign * d * (1 - SHARE[kind]), 0, 0])
+        u, v = u[[0, 2]], v[[0, 2]]
+        return np.degrees(np.arccos(np.clip(u @ v / np.linalg.norm(u) / np.linalg.norm(v), -1, 1)))
+
+    lo, hi = 0.0, 0.5 * np.linalg.norm(c - a)
+    if angle(0.0) <= OPEN[kind]:
+        return line
+    for _ in range(40):
+        d = (lo + hi) / 2
+        lo, hi = (d, hi) if angle(d) > OPEN[kind] else (lo, d)
+    line[0] = a + [-sign * lo * SHARE[kind], 0, 0]
+    line[1] = b + [sign * lo * (1 - SHARE[kind]), 0, 0]
+    return line
+
 
 def chain(leg, sp):
     """Joint names from the top of the leg to the foot. Paws have no fetlock of their own: the toes begin at "toe"."""
@@ -98,7 +128,8 @@ def place(P, W, sk, m, sp):
         both = (sides["L"][1:] + sides["R"][1:] * flip) / 2
         for s in "LR":
             sides[s][1:] = both * (flip if s == "R" else 1)
-            out["%s.%s" % (kind, s)] = sides[s] + [0, mid, 0]
+            line = sides[s] + [0, mid, 0]
+            out["%s.%s" % (kind, s)] = line if paws(sp) else bend(line, kind)
     return out
 
 

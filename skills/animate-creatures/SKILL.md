@@ -1,6 +1,6 @@
 ---
 name: animate-creatures
-description: Turn a 3D model of a four-legged animal (deer, horse, wolf, dog, cattle, sheep, fox, cat) into a game-ready GLB with natural walk, trot, gallop, start, stop, turn, jump, change of gait, lie down and get up clips, and prove with scripts that the motion is possible. Use this BEFORE animating, rigging, retargeting, posing or reviewing any 3D creature or character in Blender, Three.js, Unity, Unreal, Godot or with Meshy rigging. Also use it when someone says a motion looks wrong, legs bend the wrong way, feet slide, the back is stiff, the belly wobbles, skin tears, or a game import is broken. 动作不自然, 腿往前折, 脚打滑, 绑骨, 骨骼动画, 四足动物, 导入游戏. Has notes and a knee and elbow check for people, and notes for birds and cloth.
+description: Turn a 3D model of a four-legged animal (deer, horse, wolf, dog, cattle, sheep, fox, cat) into a game-ready GLB with natural walk, trot, gallop, start, stop, turn, jump, change of gait, lie down, get up, sit and eat clips, and prove with scripts that the motion is possible. Use this BEFORE animating, rigging, retargeting, posing or reviewing any 3D creature or character in Blender, Three.js, Unity, Unreal, Godot or with Meshy rigging. Also use it when someone says a motion looks wrong, legs bend the wrong way, feet slide, the back is stiff, the belly wobbles, skin tears, or a game import is broken. 动作不自然, 腿往前折, 脚打滑, 绑骨, 骨骼动画, 四足动物, 导入游戏. Has notes and a knee and elbow check for people, and notes for birds and cloth.
 ---
 
 # Animate creatures the way the real ones move
@@ -39,6 +39,7 @@ A PASS says that the motion is possible. It does not say that it is good. Open t
 - **Gallop:** the back rounds when the feet gather and hollows when they reach. The hind feet land near the front prints. Left and right hind feet land one after the other. Every leg folds after it lifts. Head and neck move once per stride.
 - **Any gait:** no locked straight leg, no foot hanging in the air, no leg pair moving as one.
 - **Change of gait:** no stumble, no foot that skips, the body does not drop.
+- **Sitting, lying, eating:** nothing under the ground, no gap under the rump, the tail lies on the ground and not in it, the mouth is where the food will be (`mouth` in `OUT.clips.json`).
 - **From behind:** feet under the body, left and right not mirrored in the same frame.
 
 Something looks wrong but passes: read [references/fixing.md](references/fixing.md).
@@ -60,4 +61,4 @@ Something looks wrong but passes: read [references/fixing.md](references/fixing.
 
 ## When you report
 
-Say which species file you used, which checks passed, which clips you looked at, and what you did not check. Numbers in the species files are labelled M (measured, source named), P (read off a photograph) or I (inferred). Do not present P or I as a measurement. `animate` prints EXPERIMENTAL for a species that was never tried on a model of the animal itself (sheep, fox, and every file you write): pass that on.
+Say which species file you used, which checks passed, which clips you looked at, and what you did not check. Numbers in the species files are labelled M (measured, source named), P (read off a photograph) or I (inferred). Do not present P or I as a measurement. `animate` prints EXPERIMENTAL for a species that was never tried on a model of the animal itself (dog, sheep, fox, and every file you write): pass that on.

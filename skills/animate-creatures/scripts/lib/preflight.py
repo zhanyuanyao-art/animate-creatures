@@ -336,6 +336,18 @@ def inspect(data, max_faces=50000, max_texture=2048, max_mb=10.0, forward="+z"):
                     "%s %.2f m/s" % (n, info[n]["speed"]) for n in names if info.get(n, {}).get("speed")
                 ),
             )
+        away = [
+            n
+            for n in names
+            if info.get(n, {}).get("path") and math.hypot(*info[n]["path"][0]) > 0.01 * tall_hips
+        ]
+        if away:
+            put(
+                False,
+                "path",
+                ", ".join(away) + " starts away from where the animal stands, so it would jump there",
+                'build the clips again with "animate".',
+            )
     # textures and file size
     big = []
     seen = []

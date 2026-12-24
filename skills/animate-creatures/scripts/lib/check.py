@@ -589,7 +589,9 @@ def check(mo, sp, skin, only=NAMES):
         put("leaks", bad if v > LIMIT["leaks"] else [], "at most %.1f%% of a leg" % (100 * v))
     if skin and "cross" in only and gait not in ("rest", "swim"):
         worst = (0.0, 0, "", "")
-        for i in np.unique(np.linspace(0, mo.n, 25).astype(int)):
+        for i in np.unique(
+            np.linspace(0, mo.n, 100).astype(int)
+        ):  # thin legs pass each other in a few frames
             sk.set_state((mo.G[i], mo.P[i]))
             for (a, b), v in crossed(an, skin["shins"]).items():
                 worst = max(worst, (v, int(i), a, b))

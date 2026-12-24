@@ -50,6 +50,11 @@ if (!failed) for (const [i, animal] of animals.entries()) {
     ['walk to trot', ['trot'], 4, 'move', .04], ['trot', [], 3, 'move', .03], ['trot to gallop', ['gallop'], 3.5, 'move', .06], ['gallop', [], 3, 'move', .05], ['jump, then gallop', ['jump'], 2.5, 'move', .1],      // one frame at a gallop is .12 hip heights
     ['gallop to walk to stand', ['stand'], 12, 'idle', .06], ['lie down', ['lie'], 5, 'lie', null], ['get up', ['lie'], 5, 'idle', null],
   ]
+  // clips that only some animals have
+  const has = await page.evaluate((i) => ['sit', 'loaf', 'eat'].filter((k) => game.animals[i].has(k)), i)
+  if (has.includes('sit')) plan.push(['sit down', ['sit'], 4, 'sit', null], ['get up from sitting', ['sit'], 3, 'idle', null])
+  if (has.includes('loaf')) plan.push(['lie with folded paws', ['loaf'], 4, 'loaf', null], ['from folded paws to sitting', ['sit'], 5, 'sit', null], ['walk off from sitting', ['walk'], 5, 'move', .04], ['stand again', ['stand'], 4, 'idle', .06])
+  if (has.includes('eat')) plan.push(['eat', ['eat'], 2.2, 'once', .02], ['head up again', [], 3, 'idle', .02])
   await page.evaluate((i) => game.pick(game.animals[i]), i)
   for (const [n, [what, press, seconds, state, most]] of plan.entries()) {
     const r = await page.evaluate(({ i, press, seconds }) => {
@@ -61,10 +66,11 @@ if (!failed) for (const [i, animal] of animals.entries()) {
         const now = a.root.position.clone().sub(was); jump = Math.max(jump, now.length()); was.copy(a.root.position)
       }
       game.draw()
-      return { slide, state: a.state, seen: [...seen], moved: p.distanceTo(a.root.position), speed: a.speed, step: jump * 60 }
+      return { slide, state: a.state, seen: [...seen], moved: p.distanceTo(a.root.position), speed: a.speed, step: jump * 60, top: a.data.clips.gallop.speed }
     }, { i, press, seconds })
     const worst = Math.max(...Object.values(r.slide))
-    say(r.state === state && (most === null || worst <= most), animal, what, `${r.seen.join(', ')}; moved ${r.moved.toFixed(2)} m, now ${r.speed.toFixed(2)} m/s; a planted foot slid ${worst.toFixed(3)}${most === null ? ', not judged here' : `, at most ${most}`}`)
+    const fast = r.step > 1.3 * r.top
+    say(r.state === state && !fast && (most === null || worst <= most), animal, what, `${r.seen.join(', ')}; ${fast ? `JUMPED to another place at ${r.step.toFixed(1)} m/s, ` : ''}moved ${r.moved.toFixed(2)} m, now ${r.speed.toFixed(2)} m/s; a planted foot slid ${worst.toFixed(3)}${most === null ? ', not judged here' : `, at most ${most}`}`)
     if (shots) await page.screenshot({ path: join(shots, `${animal}-${String(n).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 85 })
   }
 }

@@ -183,27 +183,30 @@ if __name__ == "__main__":
         an.over = over[name]
         record(an, name, poses, shift)
         n = len(poses) - 1
-        k = sp["gaits"][name].get("kind", "cycle")
+        k = moves.gait(sp, name).get("kind") or "cycle"
         info[name] = {
-            "gait": (sp["gaits"][name].get("like", name) if k == "cycle" else k),
+            "gait": (
+                sp["gaits"][name].get("like", name)
+                if k == "cycle"
+                else {"sit": "rest", "eat": "still"}.get(k, k)
+            ),
             "loop": c.cyclic,
             "seconds": round(n / FPS, 4),
             "speed": round(c.stride / c.T, 4) if c.cyclic else None,
             "turn_deg_per_s": round(c.turning / c.T, 3),
         }
+        if hasattr(c, "mouth"):
+            info[name]["mouth"] = round(c.mouth * an.H, 4)
         if not c.cyclic:
+            way = [
+                np.array([*p[:2], turn])
+                for p, turn in (c.path(c.begin + c.length * i / n) for i in range(n + 1))
+            ]
             info[name]["path"] = (
                 [
-                    [
-                        round(float(v), 4)
-                        for v in (
-                            *c.path(c.begin + c.length * i / n)[0][:2],
-                            c.path(c.begin + c.length * i / n)[1],
-                        )
-                    ]
-                    for i in range(n + 1)
-                ]
-                if k != "rest"
+                    [round(float(v), 4) + 0.0 for v in p - way[0]] for p in way
+                ]  # counted from where the clip begins
+                if not isinstance(c, Still)
                 else None
             )  # how far forward, left and turned the game must have moved the animal at each frame
         say(
@@ -228,7 +231,7 @@ if __name__ == "__main__":
             continue
         k["from"], k["to"] = {"start": ("idle", like), "stop": (like, "idle"), "jump": (like, like)}.get(
             kind,
-            ("idle", "lie") if name == "lie_down" else ("lie", "idle") if name == "get_up" else (None, None),
+            moves.ends(name),
         )  # which clip a one-time clip leaves and which it runs into
     arm["creature_clips"] = json.dumps(info)
     arm["creature_map"] = json.dumps(m)

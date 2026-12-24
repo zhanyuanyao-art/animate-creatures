@@ -342,7 +342,9 @@ def skins(s):
         bpy.data.actions.remove(act)
         return not r[0]
 
-    by = next((v for v in (3, 5, 7, 9, 11, 13) if touch(v)), 13)  # how far apart the legs stand differs
+    by = next(
+        (v for v in (3, 5, 7, 8, 9, 10, 11, 12, 13) if touch(v)), 13
+    )  # how far apart the legs stand differs
     s.expect("hind legs swing into each other", "walk", "cross", knock(by), words="hind")
 
 
@@ -444,6 +446,15 @@ def files(s, path):
                 x["extras"]["creature_clips"] = json.dumps(i)
 
     expect("walk has no speed", "speed", broken(nospeed))
+
+    def away(j):
+        for x in j["nodes"]:
+            if "creature_clips" in x.get("extras", {}):
+                i = json.loads(x["extras"]["creature_clips"])
+                i["walk_start"]["path"] = [[p[0] - 1, *p[1:]] for p in i["walk_start"]["path"]]
+                x["extras"]["creature_clips"] = json.dumps(i)
+
+    expect("walk start begins behind the animal", "path", broken(away))
     expect("more faces than allowed", "faces", data, max_faces=10000)
     expect("textures larger than allowed", "textures", data, max_texture=512)
     expect("file larger than allowed", "file size", data, max_mb=1)

@@ -4,6 +4,7 @@ import { AnimationMixer, LoopOnce, LoopRepeat, PropertyBinding, Vector3 } from '
 
 const RAD = Math.PI / 180
 const GAITS = ['walk', 'trot', 'gallop']
+const RESTS = { lie: ['lie_down', 'get_up'], sit: ['sit_down', 'sit_up'], loaf: ['loaf_down', 'loaf_up'] }      // resting pose: the way into it and out of it
 const CURVE = 30                                  // degrees per second when trotting or galloping: there is no turning clip at speed
 
 export class Quadruped {
@@ -25,12 +26,13 @@ export class Quadruped {
       if (o.isSkinnedMesh) { o.frustumCulled = false; o.castShadow = true }
     })
     this.want = { gait: null, turn: 0 }           // gait: null, 'walk', 'trot' or 'gallop'. turn: -1 right to 1 left
-    this.state = 'idle'                           // idle, move, once, lie
+    this.state = 'idle'                           // idle, move, once, or the name of a resting pose
     this.time = 0
     this.phase = 0                                // 0 = the first hind foot lands, in every gait
     this.weights = { idle: 1 }                    // what is shown now
     this.jumpAsked = false
-    this.lieAsked = false
+    this.restAsked = null                         // null, 'lie', 'sit' or 'loaf'
+    this.eatAsked = false
     this.speed = 0
     this.swapping = false
     this.feet = this.#feet()
@@ -39,7 +41,12 @@ export class Quadruped {
 
   has(name) { return name in this.actions && name in this.data.clips }
   jump() { this.jumpAsked = this.has('jump') && this.want.gait !== null }
-  lie(down = true) { this.lieAsked = down && this.has('lie_down') }
+  /** pose: 'lie', 'sit', 'loaf', or null to get up. Not every animal has every pose: ask has('sit') first. */
+  rest(pose) { this.restAsked = pose && this.has(pose) ? pose : null }
+  lie(down = true) { this.rest(down ? 'lie' : null) }
+  sit(down = true) { this.rest(down ? 'sit' : null) }
+  /** Head down for a few bites, once. The muzzle ends up data.clips.eat.mouth above the ground. */
+  eat() { this.eatAsked = this.has('eat') && this.want.gait === null }
 
   update(dt) {
     this.#next(dt)
@@ -54,19 +61,21 @@ export class Quadruped {
     else this.#rest(dt)
   }
 
-  // ---- standing and lying
+  // ---- standing, and resting poses
   #rest(dt) {
     const name = this.state
     this.speed = 0
     this.time = (this.time + dt) % this.data.clips[name].seconds
     this.actions[name].time = this.time
     this.#fade({ [name]: 1 }, dt, .2)
-    if (this.state === 'lie' && (!this.lieAsked || this.want.gait)) { this.lieAsked = false; this.#start('get_up', 'idle') }
-    else if (this.state === 'idle' && this.lieAsked) this.#start('lie_down', 'lie')
-    else if (this.state === 'idle' && this.want.gait) this.has('walk_start') ? this.#start('walk_start', 'move') : this.#enter('move')
+    if (this.want.gait) { this.restAsked = null; this.eatAsked = false }
+    if (RESTS[this.state]) { if (this.restAsked !== this.state) this.#start(RESTS[this.state][1], 'idle') }      // from one pose to another it stands up first
+    else if (this.restAsked) this.#start(RESTS[this.restAsked][0], this.restAsked)
+    else if (this.eatAsked) { this.eatAsked = false; this.#start('eat', 'idle') }
+    else if (this.want.gait) this.has('walk_start') ? this.#start('walk_start', 'move') : this.#enter('move')
   }
 
-  // ---- a clip that plays once and carries its own path: start, stop, jump, lie down, get up
+  // ---- a clip that plays once and carries its own path: start, stop, jump, lying down, sitting down, eating
   #start(name, next, late = 0) {                  // late: seconds since the clip should have begun, a part of one frame
     this.state = 'once'
     this.once = { name, next, into: name === 'jump' ? 'gallop' : this.data.clips[name].to, t: 0, from: this.root.position.clone(), yaw: this.root.rotation.y }

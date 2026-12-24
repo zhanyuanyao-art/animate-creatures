@@ -1,4 +1,4 @@
-// A small page to try the animals. Keys: W walk, Shift+W trot, G gallop, A and D turn, Space jump, L lie down.
+// A small page to try the animals. Keys: W walk, Shift+W trot, G gallop, A and D turn, Space jump, L lie down, C sit, F fold the paws under, E eat.
 // ?animals=horse,wolf picks the files in ../models (or ?path=/some/folder/). ?test=1 stops the clock so that a script can step it.
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -63,18 +63,21 @@ function pick(a) {
 }
 
 // ---- controls
+const RESTS = ['lie', 'sit', 'loaf']               // not every animal has all three
 const held = new Set()
 function act(what) {
   if (what === 'jump') me.jump()
-  else if (what === 'lie') me.lie(me.state !== 'lie')
+  else if (RESTS.includes(what)) me.rest(me.restAsked === what ? null : what)
+  else if (what === 'eat') me.eat()
   else if (what === 'stand') me.want.gait = null
   else if (what === 'left' || what === 'right') me.want.turn = me.want.turn === (what === 'left' ? 1 : -1) ? 0 : what === 'left' ? 1 : -1
   else me.want.gait = what
   buttons()
 }
 function buttons() {
-  const on = { [me.want.gait ?? 'stand']: 1, left: me.want.turn > 0, right: me.want.turn < 0 }
-  $('bar').replaceChildren(...[...animals.map((a) => [a.name, () => pick(a), a === me]), ...['stand', 'walk', 'trot', 'gallop', 'left', 'right', 'jump', 'lie'].map((w) => [w, () => act(w), on[w]])].map(([t, f, p]) => {
+  const on = { [me.want.gait ?? 'stand']: 1, left: me.want.turn > 0, right: me.want.turn < 0, [me.restAsked]: 1 }
+  const words = ['stand', 'walk', 'trot', 'gallop', 'left', 'right', 'jump', ...[...RESTS, 'eat'].filter((w) => me.has(w))]
+  $('bar').replaceChildren(...[...animals.map((a) => [a.name, () => pick(a), a === me]), ...words.map((w) => [w, () => act(w), on[w]])].map(([t, f, p]) => {
     const b = document.createElement('button')
     b.textContent = t; b.onclick = f; b.setAttribute('aria-pressed', !!p)
     return b
@@ -84,7 +87,8 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return
   held.add(e.code)
   if (e.code === 'Space') { e.preventDefault(); act('jump') }
-  if (e.code === 'KeyL') act('lie')
+  const what = { KeyL: 'lie', KeyC: 'sit', KeyF: 'loaf', KeyE: 'eat' }[e.code]
+  if (what) act(what)
   keys()
 })
 addEventListener('keyup', (e) => { held.delete(e.code); keys() })

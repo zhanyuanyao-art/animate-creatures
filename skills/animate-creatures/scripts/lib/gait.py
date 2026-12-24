@@ -283,6 +283,94 @@ class Animal:
             to = h + more * ease((1.6 - x) / 0.4)  # sets in softly, or the tail would jump
             sk.turn(a, rot("y", to - math.atan2(-v[0], -v[2]) / D2R))
 
+    def tail_line(s):
+        """[(bone, next bone or None, length)] from the root of the tail to its tip."""
+        t = s.m.get("tail") or []
+        return [
+            (
+                a,
+                b,
+                float(
+                    np.linalg.norm((s.sk.h[s.sk.id[b]] if b else s.sk.tail[s.sk.id[a]]) - s.sk.h[s.sk.id[a]])
+                ),
+            )
+            for a, b in zip(t, t[1:] + [None])
+        ]
+
+    def tail_round(s, side):
+        """Where each tail bone points when the tail lies around the sitting or lying animal, on its left (side 1) or
+        right (-1): as (turn away from straight back, slope) in degrees. Bone by bone it goes down to the ground and turns
+        forward as far as the body leaves room."""
+        sk = s.sk
+        line = s.tail_line()
+        s.tail_up()  # measures how thick the hair is
+        own = sk.desc[sk.id[line[0][0]]]
+        rest = s.w[:, own].sum(1) < 0.1
+        q = sk.skin(s.pts[rest], s.w[rest])
+        q = q[q[:, 2] < s.g + 0.35 * s.H]
+        q = q[:: max(1, len(q) // 4000)]
+        p, before, out = sk.at(line[0][0]).copy(), 0.0, []
+        for (_, _, size), r in zip(line, s.thick):
+            slope = math.degrees(math.asin(clamp((s.g + r - p[2]) / max(size, 1e-9), -0.6, 0.5)))
+            best = before
+            for turn in np.arange(before, min(before + 60, 190), 3.0):
+                d = s.tail_way(side, turn, slope)
+                near = (
+                    min(np.linalg.norm(q - (p + d * size * u), axis=1).min() for u in (0.5, 1.0))
+                    if len(q)
+                    else 1
+                )
+                if near < r and len(out) > 0:
+                    break
+                best = turn
+            p = p + s.tail_way(side, best, slope) * size
+            out.append((best, slope))
+            before = best
+        hair = [np.nonzero(s.w[:, sk.id[a]] > 0.4)[0] for a, _, _ in line]
+        for _ in range(4):  # a tail that was modelled in a curve can still dip into the ground
+            st = sk.copy_state()
+            s.tail_wrap(out, side, 1.0)
+            for i, ix in enumerate(hair):
+                deep = s.g - sk.skin(s.pts[ix], s.w[ix])[:, 2].min() if len(ix) else 0
+                if deep > 0.002 * s.H:
+                    out[i] = (out[i][0], out[i][1] + math.degrees(min(deep / max(line[i][2], 1e-9), 0.3)))
+            sk.set_state(st)
+        return out
+
+    @staticmethod
+    def tail_way(side, turn, slope):
+        a, b = turn * D2R, slope * D2R
+        return np.array([-math.cos(a) * math.cos(b), side * math.sin(a) * math.cos(b), math.sin(b)])
+
+    def tail_wrap(s, goal, side, w):
+        """Bring the tail w of the way from where it hangs to where tail_round() laid it."""
+        sk = s.sk
+        line = s.tail_line()
+
+        def way(a, b):
+            i = sk.id[a]
+            v = (sk.at(b) if b else sk.at(a) + sk.G[i] @ (sk.tail[i] - sk.h[i])) - sk.at(a)
+            return v / max(np.linalg.norm(v), 1e-9)
+
+        hang = [way(a, b) for a, b, _ in line]
+        for (a, b, size), r, (turn, slope), h in zip(line, s.thick, goal, hang):
+            out = math.asin(clamp(side * h[1], -1, 1)) / D2R
+            up = math.atan2(h[2], -h[0]) / D2R
+            low = math.asin(clamp((s.g + r - sk.at(a)[2]) / max(size, 1e-9), -0.9, 0.9)) / D2R
+            x = up + (slope - up) * w
+            over = (
+                low - x + math.hypot(x - low, 5)
+            ) / 2  # up to "low" where x is under it, without a corner there
+            x += over * ease(4 * w)  # until then tail_up() has kept it off the ground
+            v, to = way(a, b), s.tail_way(side, out + (turn - out) * w, x)
+            k = np.cross(v, to)
+            n = np.linalg.norm(k)
+            if n > 1e-7:
+                k = k / n
+                e = math.atan2(n, v @ to)
+                K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+                sk.turn(a, np.eye(3) + math.sin(e) * K + (1 - math.cos(e)) * K @ K)
+
     def set_foot(s, L, pitch, sink, yaw):
         R = rot("z", yaw)
         sk = s.sk

@@ -9,6 +9,18 @@ from gait import Clip, LEGS, clamp, curve, ease
 from skeleton import D2R, rot
 
 
+# resting pose: the clip that leads into it and the one that leads out again
+RESTS = {"lie": ("lie_down", "get_up"), "sit": ("sit_down", "sit_up"), "loaf": ("loaf_down", "loaf_up")}
+
+
+def ends(name):
+    """Which clip a resting clip leaves and which it runs into."""
+    for pose, (down, up) in RESTS.items():
+        if name in (down, up):
+            return ("idle", pose) if name == down else (pose, "idle")
+    return ("idle", "idle") if name == "eat" else (None, None)
+
+
 def names(sp):
     return [n for n in sp.get("gaits", {}) if not n.startswith("_")]
 
@@ -316,6 +328,8 @@ class Still(Clip):
 class Rest(Still):
     """Lying down, lying, getting up. The hooves stay near the ground while shoulders and hips come down, each on its own timing."""
 
+    FULL = {"fore": 1.0, "hind": 1.0}  # which end of the body is on the ground when the animal is at rest
+
     def __init__(s, an, g, name, amount=1.0):
         g = {
             **g,
@@ -354,14 +368,20 @@ class Rest(Still):
                 break
             for k, v in under.items():
                 s.lift[k] += v
+        s.round = None
+        if s.gait["body"].get("wrap") and m.get("tail"):
+            s.pose(0.0 if s.down("hind", 0.0) > 0.5 else 1.0)
+            s.round = an.tail_round(s.gait.get("wrap_side", 1))
 
     def settle(s, g):
         """The lying pose of each leg: the flattest fold the joints allow with no skin under the ground. Tries every combination of the three bone directions."""
         an, sk, H = s.an, s.an.sk, s.an.H
-        an.body(s.trunk(1.0, 1.0))
+        an.body(s.settled())
         under = {"fore": 0.0, "hind": 0.0}
         grid = np.arange(0.0, 106.0, 3.0)
         for L in an.legs.values():
+            if not s.FULL[L.kind]:
+                continue  # this leg goes on standing
             a = g["lying"][L.kind]
             st = sk.copy_state()
             m = len(L.len)
@@ -396,7 +416,11 @@ class Rest(Still):
             ok = np.ones(A.shape, bool)
             for p, q, lim in zip(t, t[1:], a["shut"]):
                 ok &= 180 - abs(p - q) >= lim
-            cost = (np.maximum(0, -gap) ** 2).sum(0) * 1e4 + np.abs(gap).sum(0) + 1e6 * ~ok
+            cost = (np.maximum(0, -gap) ** 2).sum(0) * 1e4 + 1e6 * ~ok
+            if "thigh" in a:  # sitting: the knee stands up beside the belly, only the foot lies flat
+                cost += np.abs(gap[1:]).sum(0) + np.abs(grid[A] - a["thigh"]) / 60
+            else:
+                cost += np.abs(gap).sum(0)
             i = np.unravel_index(cost.argmin(), cost.shape)
             ln = [float(v[i]) for v in t]
             under[L.kind] = max(under[L.kind], float(-gap[(slice(None), *i)].min()) * H)
@@ -420,6 +444,9 @@ class Rest(Still):
                 under[k] = max(under[k], float(-z[part].min()) - 0.012 * H)
         return under
 
+    def settled(s):
+        return s.trunk(s.FULL["fore"], s.FULL["hind"])
+
     def trunk(s, f, h):
         g = s.gait["lying"]
         a, b = (
@@ -431,6 +458,17 @@ class Rest(Still):
 
     def down(s, k, t):
         return curve(s.gait["down"][k], t, False)
+
+    def shuffle(s, L, t, w):
+        """How far a foot is from its standing to its resting place, and how high it is lifted on the way."""
+        return ease(w), 0.0
+
+    def stand_on(s, L, t):
+        an = s.an
+        past = an.sp.get("carpus_past_straight", 0.0)
+        fold = clamp(L.rest[1] - L.rest[2], -past, 6.0) if L.kind == "fore" and not L.flat else 0.0
+        an.solve(L, an.foot(L, L.home, 0, 0, 0), fold)
+        an.set_foot(L, 0, 0, 0)
 
     def body(s, t):
         b = s.trunk(s.down("fore", t), s.down("hind", t))
@@ -444,18 +482,21 @@ class Rest(Still):
         an = s.an
         an.shut = {
             **an.shut0,
-            "elbow": s.gait["lying"]["fore"]["shut"][0],
+            "elbow": s.gait["lying"]["fore"]["shut"][0] if s.FULL["fore"] else an.shut0["elbow"],
             "stifle": s.gait["lying"]["hind"]["shut"][0],
         }
         an.body(s.body(t))
         for L in an.legs.values():
-            a = s.gait["lying"][L.kind]
             w = s.down(L.kind, t)
+            if not s.FULL[L.kind]:
+                s.stand_on(L, t)
+                continue
+            a = s.gait["lying"][L.kind]
             pt = a["foot"] * ease(w * 1.25)
             E0 = an.foot(L, L.home, min(pt, 60) if L.pastern or True else 0, 0, 0)
             E1 = s.goal[L.kind, L.sg]
-            e = ease(w)
-            E = E0 * (1 - e) + E1 * e
+            e, up = s.shuffle(L, t, w)
+            E = E0 * (1 - e) + E1 * e + [0, 0, up]
             E[2] = max(E[2], an.rest_height(L, pt))
             b0 = (
                 clamp(L.rest[1] - L.rest[2], -an.sp.get("carpus_past_straight", 0.0), 6)
@@ -492,6 +533,9 @@ class Rest(Still):
                     shape(lo)
             an.set_foot(L, pt, 0, 0)
         an.tail_up()
+        w = curve(s.gait["body"].get("wrap", 0.0), t, s.cyclic)
+        if s.round and w > 0:
+            an.tail_wrap(s.round, s.gait.get("wrap_side", 1), w)
         sk = an.sk
         ix = s.few
         z = float(sk.skin(an.pts[ix], an.w[ix])[:, 2].min()) - an.g - 0.006 * an.H
@@ -502,7 +546,109 @@ class Rest(Still):
         return {k: True for k in LEGS}
 
 
+class Sit(Rest):
+    """Sitting down, sitting, getting up again. The front feet stay where they are, the hind feet step forward one after
+    the other, and the rump comes down behind them."""
+
+    FULL = {"fore": 0.0, "hind": 1.0}
+
+    def trunk(s, f, h):
+        an, g = s.an, s.gait["lying"]
+        fore, hind = an.legs["fore.L"].j[0], an.legs["hind.L"].j[0]
+        long = math.hypot(fore[0] - hind[0], fore[2] - hind[2])
+        # "seat" is where the hip joint would be; settle() lifts it until the rump rests on the ground
+        a = h * g.get("chest", 0.0) * an.H
+        b = h * (hind[2] - an.g - g["seat"] * an.H - s.lift["hind"])
+        p = math.asin(clamp((a - b) / long, -0.95, 0.95))
+        return {
+            "z": -(a + b) / 2,
+            "pitch": p / D2R,
+            "x": long / 2 * (1 - math.cos(p))
+            + h * g.get("x", 0.0) * an.H,  # the shoulders stay above the front feet
+        }
+
+    def settled(s):
+        """The last pose of sitting down, with the back rounded as it will be."""
+        b = s.trunk(0.0, 1.0)
+        b["flex"] = s.gait["lying"].get("round", 0.0)
+        return b
+
+    def body(s, t):
+        b = super().body(t)
+        b["flex"] = b.get("flex", 0.0) + s.gait["lying"].get("round", 0.0) * s.down("hind", t)
+        return b
+
+    def shuffle(s, L, t, w):
+        when = s.gait["step"]["L" if L.sg > 0 else "R"] if s.gait.get("step") else None
+        if not when:
+            return ease(w), 0.0
+        x = clamp((t - when[0]) / (when[1] - when[0]), 0, 1)
+        lift = 0.05 * s.an.H * math.sin(math.pi * x) ** 2
+        return ease(x) if when[2] else 1 - ease(x), lift
+
+
+class Eat(Still):
+    """Head down to the food, a few bites or laps, head up. The neck does most of it, then the front of the body comes
+    down a little, then the legs bend. A model with a short neck may not get down to the ground: "mouth" is how high the
+    muzzle stays, in hip heights, and it goes into the clip data so that a game can put the trough there."""
+
+    def __init__(s, *a):
+        super().__init__(*a)
+        s.cyclic = False
+        an, sk, g = s.an, s.an.sk, s.gait
+        most = lambda k, v: g.get("most", {}).get(k, v)
+        head = sk.desc[sk.id[an.m["head"]]]
+        ears = [i for e in an.m.get("ears", []) for i in sk.desc[sk.id[e[0]]]]
+        few = lambda ix: ix[:: max(1, len(ix) // 400)]
+        face = few(np.nonzero(an.w[:, [i for i in head if i not in ears]].sum(1) > 0.6)[0])
+        x = an.pts[face, 0]
+        muzzle = face[x > np.percentile(x, 80)]
+        trunk = few(np.nonzero(an.w[:, [sk.id[b] for b in an.m["spine"]]].sum(1) > 0.6)[0])
+        best = None
+        for z in np.arange(0.0, most("crouch", 0.1) + 1e-6, 0.02):
+            for pitch in np.arange(0.0, most("pitch", 8) + 1e-6, 2.0):
+                for neck in np.arange(20.0, most("neck", 130) + 1e-6, 10.0):
+                    for nod in np.arange(0.0, most("nod", 50) + 1e-6, 10.0):
+                        s.far = {"z": float(z), "pitch": float(pitch), "neck": float(neck), "nod": float(nod)}
+                        an.body(s.bowed(1.0))
+                        q = sk.skin(an.pts[muzzle], an.w[muzzle])
+                        low = (q[:, 2].min() - an.g) / an.H
+                        front = sk.skin(an.pts[trunk], an.w[trunk])[:, 0].max()
+                        behind = (front - q[:, 0].mean()) / an.H  # a head pressed into the chest
+                        cost = 6 * abs(low - g.get("above", 0.02)) + 6 * max(
+                            0.0, behind + most("clear", 0.05)
+                        )
+                        cost += 1.5 * z + pitch / 60 + neck / 300 + nod / 300
+                        if best is None or cost < best[0]:
+                            best = (cost, dict(s.far), low)
+        s.far, s.mouth = best[1], max(0.0, best[2])
+
+    def bowed(s, w):
+        an = s.an
+        d = abs(an.legs["fore.L"].j[0][0] - an.legs["hind.L"].j[0][0])
+        p = s.far["pitch"] * w
+        return {
+            "pitch": p,
+            "z": (-an.drop - s.far["z"] * w) * an.H - d / 2 * math.sin(p * D2R),  # the hips stay up
+            "x": s.gait.get("back", 0.0) * -w * an.H,
+            "neck": s.far["neck"] * w + 0.8 * p,
+            "nod": s.far["nod"] * w,
+        }
+
+    def body(s, t):
+        a, b = s.gait["bites"]
+        w = ease(t / a) * ease((1 - t) / (1 - b))
+        out = s.bowed(w)
+        x = clamp((t - a) / (b - a), 0, 1)
+        out["nod"] -= s.gait.get("bite", 5.0) * math.sin(math.pi * s.gait.get("times", 4) * x) ** 2
+        for k, v in s.gait.get("body", {}).items():
+            out[k] = out.get(k, 0.0) + curve(v, t, False)
+        return out
+
+
 KINDS = {
+    "sit": Sit,
+    "eat": Eat,
     "change": Change,
     "cycle": Clip,
     "start": Start,

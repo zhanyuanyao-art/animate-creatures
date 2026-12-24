@@ -9,8 +9,8 @@
 | Size | metres. `--height` is the **hip height** (top of the hind leg), not the head |
 | Facing | front along +Z, up +Y, the animal's left is +X |
 | Origin | on the ground between the four feet. It is also the point the animal turns around |
-| Clip names | `idle walk trot gallop walk_start walk_stop walk_trot trot_walk trot_gallop gallop_trot turn_left turn_right jump lie_down lie get_up`, and `swim` for deer and cattle |
-| Loops | `idle walk trot gallop turn_left turn_right lie swim`. First and last pose are the same. The rest play once |
+| Clip names | `idle walk trot gallop walk_start walk_stop walk_trot trot_walk trot_gallop gallop_trot turn_left turn_right jump lie_down lie get_up`. Also `swim` for deer and cattle, `sit_down sit sit_up eat` for cat, wolf, dog and fox, `loaf_down loaf loaf_up` (lying on folded paws) for the cat |
+| Loops | `idle walk trot gallop turn_left turn_right lie sit loaf swim`. First and last pose are the same. The rest play once |
 | Moving forward | the clips stay **in place**. Your code moves the animal, with the speed in the JSON file |
 | Triangles | 30,000 (`--faces`). For many animals on a phone, try 8,000 to 15,000 and look at it |
 | Textures | JPEG, at most 1024 (`--texture`) |
@@ -22,7 +22,8 @@
 The feet stand still only if the animal moves at exactly the speed the clip was made for. `OUT.clips.json` has, for every clip:
 
 - `speed`: metres per second, for loops. `turn_deg_per_s`: plus is left.
-- `path`: only for clips that change speed (start, stop, change of gait, jump). `[forward, left, turn]` at every 1/60 second.
+- `path`: only for clips that change speed (start, stop, change of gait, jump). `[forward, left, turn]` at every 1/60 second, counted from where the animal stands when the clip begins.
+- `mouth`: only for `eat`, how high the mouth is above the ground at the lowest point, in metres. Put the food at that height. A model with a short neck does not get all the way down.
 - `footfalls`: the seconds at which each foot lands. Use them for sound and dust.
 - `from`, `to`: which clip fits before and after.
 - `soles` (once per file): the front and rear edge of each sole when the animal stands, in the axes of the file.
@@ -39,7 +40,7 @@ To go faster than the clip, play it faster **and** move faster by the same facto
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8000/examples/threejs/`. Keys: W walk, Shift+W trot, G gallop, A and D turn, Space jump, L lie down.
+Open `http://localhost:8000/examples/threejs/`. Keys: W walk, Shift+W trot, G gallop, A and D turn, Space jump, L lie down, C sit, F folded paws, E eat (if the animal can).
 
 ```js
 const gltf = await new GLTFLoader().loadAsync('wolf.glb')
@@ -47,6 +48,7 @@ const data = await (await fetch('wolf.clips.json')).json()
 const wolf = new Quadruped(gltf, data)
 scene.add(wolf.root)
 wolf.want.gait = 'gallop'          // each frame: wolf.update(dt)
+wolf.sit()                         // also lie(), eat(), rest('loaf'); rest(null) gets up. They wait until it stands still
 ```
 
 `node examples/threejs/test.mjs` plays everything without a window and measures the feet in the page. The steady gaits and the changes between them slide at most 0.06 hip heights. Going into and out of a walking turn is a short blend, where a foot can slide up to about 0.1; the test prints it and does not judge it.

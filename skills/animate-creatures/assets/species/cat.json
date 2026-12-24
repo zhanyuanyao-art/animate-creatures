@@ -4,213 +4,139 @@
  "_about": "Domestic cat. Tried on one rigged cat model. Everything not listed here is borrowed from the wolf file.",
  "carpus_past_straight": 12,
  "proportions": {
-  "clearance": {
-   "range": [
-    0,
-    9
-   ],
-   "label": "none found"
-  },
-  "body_length": {
-   "range": [
-    0,
-    9
-   ],
-   "label": "none found"
-  },
-  "foot_base": {
-   "range": [
-    0,
-    9
-   ],
-   "label": "none found"
-  },
-  "elbow_height": {
-   "range": [
-    0,
-    9
-   ],
-   "label": "none found"
-  },
-  "carpus_height": {
-   "range": [
-    0,
-    9
-   ],
-   "label": "none found"
-  },
-  "hock_height": {
-   "range": [
-    0,
-    9
-   ],
-   "label": "none found"
-  },
-  "forearm_thickness": {
-   "range": [
-    0,
-    9
-   ],
-   "label": "none found"
-  },
-  "cannon_thickness": {
-   "range": [
-    0,
-    9
-   ],
-   "label": "none found"
-  },
-  "twist": {
-   "range": [
-    0,
-    0.03
-   ],
-   "label": "I"
-  },
-  "stance_offset": {
-   "range": [
-    0,
-    0.08
-   ],
-   "label": "I"
-  },
+  "clearance": {"range": [0, 9], "label": "none found"},
+  "body_length": {"range": [0, 9], "label": "none found"},
+  "foot_base": {"range": [0, 9], "label": "none found"},
+  "elbow_height": {"range": [0, 9], "label": "none found"},
+  "carpus_height": {"range": [0, 9], "label": "none found"},
+  "hock_height": {"range": [0, 9], "label": "none found"},
+  "forearm_thickness": {"range": [0, 9], "label": "none found"},
+  "cannon_thickness": {"range": [0, 9], "label": "none found"},
+  "twist": {"range": [0, 0.03], "label": "I"},
+  "stance_offset": {"range": [0, 0.08], "label": "I"},
   "_source": "Only limb bones were found for the cat: humerus 0.39, radius 0.37, femur 0.42, tibia 0.44 of shoulder height (M, n=37, PMC11598937). Compare the model with a photograph."
  },
  "limits": {
-  "walk": {
-   "carpus": [
-    115,
-    210
-   ],
-   "elbow": [
-    68,
-    158
-   ],
-   "hock": [
-    93,
-    152
-   ],
-   "stifle": [
-    92,
-    156
-   ]
-  },
+  "walk": {"carpus": [115, 210], "elbow": [68, 158], "hock": [93, 152], "stifle": [92, 156]},
   "_source": "Cat walk: wrist 128-197 (I from P, PMC11737544 Fig 4), elbow 79-146 (P, same), stifle 106-144 and hock 106-130 (M, one cat, PMC6078300), hock 115-139 (M, PMC8417424), widened by 12. Other gaits borrowed from the dog: I."
  },
  "gaits": {
-  "walk": {
-   "seconds": 0.8,
-   "duty": {
-    "hind": 0.57,
-    "fore": 0.6
-   },
-   "narrow": 0.35,
-   "lift": {
-    "hind": 0.036,
-    "fore": 0.06
-   }
-  },
+  "walk": {"seconds": 0.8, "duty": {"hind": 0.57, "fore": 0.6}, "narrow": 0.35, "lift": {"hind": 0.036, "fore": 0.06}},
   "gallop": {
    "body": {
-    "z": [
-     [
-      0.12,
-      -0.15
-     ],
-     [
-      0.4,
-      -0.09
-     ],
-     [
-      0.62,
-      -0.16
-     ],
-     [
-      0.92,
-      -0.07
-     ]
-    ],
-    "pitch": [
-     [
-      0.28,
-      -3.5
-     ],
-     [
-      0.74,
-      3.5
-     ]
-    ],
-    "flex": [
-     [
-      0.95,
-      34
-     ],
-     [
-      0.4,
-      -24
-     ]
-    ],
-    "neck": [
-     [
-      0.36,
-      32
-     ],
-     [
-      0.62,
-      36
-     ],
-     [
-      0.95,
-      16
-     ]
-    ],
-    "nod": [
-     [
-      0.4,
-      -6
-     ],
-     [
-      0.7,
-      4
-     ]
-    ],
-    "tail": [
-     [
-      0.2,
-      34
-     ],
-     [
-      0.7,
-      58
-     ]
-    ],
+    "z": [[0.12, -0.15], [0.4, -0.09], [0.62, -0.16], [0.92, -0.07]],
+    "pitch": [[0.28, -3.5], [0.74, 3.5]],
+    "flex": [[0.95, 34], [0.4, -24]],
+    "neck": [[0.36, 32], [0.62, 36], [0.95, 16]],
+    "nod": [[0.4, -6], [0.7, 4]],
+    "tail": [[0.2, 34], [0.7, 58]],
     "ear": 25
    }
   },
-  "jump": {
-   "clear": 0.07,
-   "tuck": 1.8
-  },
-  "get_up": {
-   "seconds": 1.4
-  },
-  "turn_left": {
-   "lift": {
-    "hind": 0.05,
-    "fore": 0.06
+  "jump": {"clear": 0.07, "tuck": 1.8},
+  "get_up": {"seconds": 1.4, "body": {"tail": 0, "wrap": [[0, 1], [0.6, 0]]}},
+  "turn_left": {"lift": {"hind": 0.05, "fore": 0.06}, "narrow": 0.6},
+  "turn_right": {"lift": {"hind": 0.05, "fore": 0.06}, "narrow": 0.6},
+  "sit_down": {
+   "kind": "sit",
+   "seconds": 1.1,
+   "lying": {
+    "seat": 0.345,
+    "chest": -0.02,
+    "round": 48,
+    "hind": {"side": [1, -1, 1], "shut": [36, 22], "hock": 20, "foot": 0, "thigh": 62, "out": 0.04, "roll": 8}
    },
-   "narrow": 0.6
+   "down": {"fore": 0, "hind": [[0, 0], [0.08, 0], [0.8, 1], [1, 1]]},
+   "step": {"L": [0.1, 0.45, 1], "R": [0.35, 0.7, 1]},
+   "body": {"neck": [[0, 0], [0.3, 10], [1, 0]], "wrap": [[0.35, 0], [1, 1]]}
   },
-  "turn_right": {
-   "lift": {
-    "hind": 0.05,
-    "fore": 0.06
+  "sit": {
+   "kind": "sit",
+   "loop": true,
+   "seconds": 4.0,
+   "lying": {
+    "seat": 0.345,
+    "chest": -0.02,
+    "round": 48,
+    "hind": {"side": [1, -1, 1], "shut": [36, 22], "hock": 20, "foot": 0, "thigh": 62, "out": 0.04, "roll": 8}
    },
-   "narrow": 0.6
-  }
+   "down": {"fore": 0, "hind": 1},
+   "body": {
+    "look": [[0, 0], [0.25, 12], [0.45, 12], [0.7, -10], [0.85, -10]],
+    "ear": [[0, 0], [0.3, 0], [0.34, 14], [0.4, 0], [0.8, 0], [0.84, 12], [0.9, 0]],
+    "wrap": 1
+   }
+  },
+  "sit_up": {
+   "kind": "sit",
+   "seconds": 0.9,
+   "lying": {
+    "seat": 0.345,
+    "chest": -0.02,
+    "round": 48,
+    "hind": {"side": [1, -1, 1], "shut": [36, 22], "hock": 20, "foot": 0, "thigh": 62, "out": 0.04, "roll": 8}
+   },
+   "down": {"fore": 0, "hind": [[0, 1], [0.15, 1], [0.9, 0], [1, 0]]},
+   "step": {"L": [0.3, 0.65, 0], "R": [0.55, 0.9, 0]},
+   "body": {"neck": [[0, 0], [0.35, 16], [1, 0]], "wrap": [[0, 1], [0.6, 0]]}
+  },
+  "loaf_down": {
+   "kind": "rest",
+   "seconds": 1.6,
+   "lying": {
+    "press": -0.02,
+    "hips": 0.05,
+    "fore": {"side": [-1, 1, -1], "shut": [40, 26], "fold": 130, "foot": 150, "scapula": -14, "out": -0.03},
+    "hind": {"side": [1, -1, 1], "shut": [26, 24], "hock": 20, "foot": 0, "out": 0.05, "roll": 10}
+   },
+   "down": {"fore": [[0, 0], [0.1, 0], [0.85, 1], [1, 1]], "hind": [[0, 0], [0.05, 0], [0.75, 1], [1, 1]]},
+   "body": {"neck": [[0, 0], [0.4, 10], [1, 0]], "wrap": [[0.4, 0], [1, 1]]}
+  },
+  "loaf": {
+   "kind": "rest",
+   "loop": true,
+   "seconds": 4.0,
+   "lying": {
+    "press": -0.02,
+    "hips": 0.05,
+    "fore": {"side": [-1, 1, -1], "shut": [40, 26], "fold": 130, "foot": 150, "scapula": -14, "out": -0.03},
+    "hind": {"side": [1, -1, 1], "shut": [26, 24], "hock": 20, "foot": 0, "out": 0.05, "roll": 10}
+   },
+   "down": {"fore": 1, "hind": 1},
+   "body": {
+    "z": [[0, 0], [0.25, 0.006], [0.5, 0], [0.75, 0.006]],
+    "look": [[0, 0], [0.25, 12], [0.45, 12], [0.7, -10], [0.85, -10]],
+    "ear": [[0, 0], [0.3, 0], [0.34, 14], [0.4, 0], [0.8, 0], [0.84, 12], [0.9, 0]],
+    "wrap": 1
+   }
+  },
+  "loaf_up": {
+   "kind": "rest",
+   "seconds": 1.4,
+   "lying": {
+    "press": -0.02,
+    "hips": 0.05,
+    "fore": {"side": [-1, 1, -1], "shut": [40, 26], "fold": 130, "foot": 150, "scapula": -14, "out": -0.03},
+    "hind": {"side": [1, -1, 1], "shut": [26, 24], "hock": 20, "foot": 0, "out": 0.05, "roll": 10}
+   },
+   "down": {"fore": [[0, 1], [0.15, 1], [0.75, 0], [1, 0]], "hind": [[0, 1], [0.3, 1], [0.95, 0], [1, 0]]},
+   "body": {"neck": [[0, 0], [0.3, 10], [1, 0]], "wrap": [[0, 1], [0.6, 0]]}
+  },
+  "eat": {
+   "seconds": 4.0,
+   "times": 7,
+   "bite": 4,
+   "most": {"neck": 110, "pitch": 12, "crouch": 0.16, "nod": 40},
+   "back": 0.08,
+   "above": 0.16
+  },
+  "lie_down": {"body": {"tail": 0, "wrap": [[0.35, 0], [1, 1]]}},
+  "lie": {"body": {"tail": 0, "wrap": 1}}
  },
  "sources": {
   "walk": "M: 0.76-0.84 s, duty 0.595 fore, 0.547 hind, PMC3701551 Table 3. Hind duty rounded up to 0.57.",
-  "gallop": "I"
+  "gallop": "I",
+  "sitting and lying with folded paws": "I: compared by eye with a hand-made cat animation: hip at half its standing height, trunk 34 degrees up, stifle 52, tail around the side.",
+  "eating": "I: from a bowl; a long-legged cat crouches to reach it."
  }
 }

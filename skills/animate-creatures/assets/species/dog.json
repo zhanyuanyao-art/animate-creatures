@@ -1,0 +1,8 @@
+{
+ "extends": "wolf",
+ "status": "experimental",
+ "_about": "EXPERIMENTAL: never tried on a model of a dog. Most of the numbers in the wolf file were measured on dogs (German Shepherd, Malinois, Beagle, Greyhound), so the motion of a dog of that build should be close. Short-legged and flat-faced breeds are not covered, and the body-form ranges are the wolf's, so treat that result as a rough guide.",
+ "sources": {
+  "all": "see the wolf file"
+ }
+}
