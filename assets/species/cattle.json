@@ -1,0 +1,195 @@
+{
+ "extends": "deer",
+ "_about": "NOT TRIED on a model of this animal. The numbers were only run on our deer, to see that they build and pass the checks. Domestic cattle. Everything not listed here is borrowed from the deer file.",
+ "proportions": {
+  "elbow_height": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "carpus_height": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "stifle_height": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "clearance": {
+   "range": [
+    0.38,
+    0.48
+   ],
+   "label": "M",
+   "seen": [
+    0.412,
+    0.448
+   ]
+  },
+  "body_length": {
+   "range": [
+    1.04,
+    1.24
+   ],
+   "label": "M",
+   "seen": [
+    1.1,
+    1.18
+   ]
+  },
+  "croup_height": {
+   "range": [
+    0.94,
+    1.05
+   ],
+   "label": "M",
+   "seen": [
+    0.98,
+    1.01
+   ]
+  },
+  "hock_height": {
+   "range": [
+    0.31,
+    0.41
+   ],
+   "label": "M",
+   "seen": [
+    0.346,
+    0.375
+   ]
+  },
+  "twist": {
+   "range": [
+    0,
+    0.03
+   ],
+   "label": "I"
+  },
+  "stance_offset": {
+   "range": [
+    0,
+    0.08
+   ],
+   "label": "I"
+  },
+  "_source": "Lidia cattle, 184 males and 80 females, PMC7401559 Table 1. Ranges widened by about 0.04."
+ },
+ "gaits": {
+  "walk": {
+   "seconds": 1.3,
+   "duty": {
+    "hind": 0.64,
+    "fore": 0.68
+   },
+   "reach": 0.6,
+   "fold": {
+    "hind": 0,
+    "fore": 82
+   }
+  },
+  "gallop": {
+   "seconds": 0.5,
+   "body": {
+    "z": [
+     [
+      0.12,
+      -0.09
+     ],
+     [
+      0.36,
+      -0.05
+     ],
+     [
+      0.6,
+      -0.1
+     ],
+     [
+      0.9,
+      -0.01
+     ]
+    ],
+    "pitch": [
+     [
+      0.28,
+      -3.5
+     ],
+     [
+      0.74,
+      3.5
+     ]
+    ],
+    "flex": [
+     [
+      0.95,
+      8
+     ],
+     [
+      0.4,
+      -6
+     ]
+    ],
+    "neck": [
+     [
+      0.35,
+      36
+     ],
+     [
+      0.62,
+      44
+     ],
+     [
+      0.95,
+      30
+     ]
+    ],
+    "nod": [
+     [
+      0.4,
+      -6
+     ],
+     [
+      0.7,
+      4
+     ]
+    ],
+    "tail": [
+     [
+      0.2,
+      10
+     ],
+     [
+      0.7,
+      22
+     ]
+    ],
+    "ear": 25
+   },
+   "reach": 0.84
+  },
+  "lie_down": {
+   "seconds": 4.7
+  },
+  "get_up": {
+   "seconds": 3.5
+  },
+  "walk_start": {
+   "kind": "start",
+   "like": "walk",
+   "ramp": 1.6
+  }
+ },
+ "sources": {
+  "walk duty": "M: dairy cows, 0.68-0.69 fore, 0.64 hind, PMC8294546 Table 2.",
+  "lying and rising order and seconds": "M: down front first in 4.5-4.9 s, up hindquarters first in 3.1-3.9 s, PMC7142598.",
+  "gallop": "I"
+ }
+}

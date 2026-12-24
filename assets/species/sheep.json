@@ -1,0 +1,117 @@
+{
+ "extends": "deer",
+ "_about": "NOT TRIED on a model of this animal. The numbers were only run on our deer, to see that they build and pass the checks. Sheep and goats. Everything not listed here is borrowed from the deer file.",
+ "proportions": {
+  "elbow_height": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "carpus_height": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "stifle_height": {
+   "range": [
+    0,
+    9
+   ],
+   "label": "none found"
+  },
+  "clearance": {
+   "range": [
+    0.46,
+    0.6
+   ],
+   "label": "M",
+   "seen": [
+    0.5,
+    0.55,
+    0.58
+   ]
+  },
+  "body_length": {
+   "range": [
+    0.9,
+    1.18
+   ],
+   "label": "M",
+   "seen": [
+    0.92,
+    1.08,
+    1.14
+   ]
+  },
+  "croup_height": {
+   "range": [
+    0.94,
+    1.07
+   ],
+   "label": "M",
+   "seen": [
+    0.98,
+    1.03
+   ]
+  },
+  "hock_height": {
+   "range": [
+    0.35,
+    0.45
+   ],
+   "label": "M",
+   "seen": [
+    0.4
+   ]
+  },
+  "twist": {
+   "range": [
+    0,
+    0.03
+   ],
+   "label": "I"
+  },
+  "stance_offset": {
+   "range": [
+    0,
+    0.08
+   ],
+   "label": "I"
+  },
+  "_source": "Sheep: PMC6859914 Table 1, six breeds (sternum height is 1 minus chest depth, I). Goats: PMC10295650 Table 1 and PMC13211358 Table 2; the hock is a goat's. A full fleece hides the real outline."
+ },
+ "gaits": {
+  "walk": {
+   "seconds": 0.6,
+   "duty": {
+    "hind": 0.6,
+    "fore": 0.62
+   },
+   "lift": {
+    "hind": 0.035,
+    "fore": 0.04
+   },
+   "fold": {
+    "hind": 0,
+    "fore": 70
+   }
+  },
+  "gallop": {
+   "phase": {
+    "hind.L": 0,
+    "hind.R": 0.205,
+    "fore.L": 0.285,
+    "fore.R": 0.49
+   },
+   "seconds": 0.4
+  }
+ },
+ "sources": {
+  "walk": "M: Merino sheep 1.13 m/s, duty 0.59-0.62, stride 0.56-0.63 s, PMC11144912.",
+  "gallop order": "M: sheep and goats are listed as transverse gallopers, Biancardi & Minetti 2012 Table 1. Phases borrowed from the horse: I."
+ }
+}
